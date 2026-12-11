@@ -1,0 +1,4727 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Service Crew សេវាកម្ម • ២៤ម៉ោង</title>
+
+  <!-- Modern Khmer & Latin Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 1.9.4 (Universal Mobile & PC Map Engine) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-solid: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #94a3b8;
+      --line: rgba(15, 23, 42, 0.08);
+      --line-strong: rgba(15, 23, 42, 0.14);
+
+      --sos: #ef4444;
+      --sos-dark: #dc2626;
+      --sos-soft: #fef2f2;
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --amber-soft: #fffbeb;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-soft: #ecfdf5;
+      --cobalt: #2563eb;
+      --cobalt-soft: #eff6ff;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --tg: #0088cc;
+      --tg-soft: #e0f2fe;
+
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+
+      --shadow-float: 0 10px 30px -5px rgba(15, 23, 42, 0.10), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+      --shadow-sheet: 0 -12px 36px rgba(15, 23, 42, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Kantumruy Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #ebe7de;
+      color: var(--ink);
+    }
+
+    /* Fullscreen Map Layer */
+    #osmMap, #offlineCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    #offlineCanvas { touch-action: none; }
+
+    /* =========================================================
+       2026 FROSTED GLASS TOP BAR
+    ========================================================= */
+    .top-bar {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 14px;
+      right: 14px;
+      z-index: 800;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .glass-header {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: var(--shadow-float);
+      border-radius: 22px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-info { min-width: 0; }
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .map-pill {
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .map-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+    .map-pill.offline {
+      background: var(--sos-soft);
+      color: var(--sos-dark);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+    .map-pill.offline .dot { background: var(--sos); }
+
+    .account-pill {
+      border: 1px solid var(--line-strong);
+      background: var(--ink);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 135px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-pill:active { transform: scale(0.95); }
+
+    /* Mode Indicator Strip inside Header */
+    .mode-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 9px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .mode-strip.staff-mode {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mode-switch-link {
+      border: none;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mode-strip.staff-mode .mode-switch-link {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .pill-count {
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--sos);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .pill-count.show { display: inline-flex; }
+
+    /* Floating Status / Map-Pick Banner */
+    .status-banner {
+      pointer-events: auto;
+      align-self: center;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      border-radius: 999px;
+      padding: 7px 15px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 100%;
+    }
+    .status-banner .sep { opacity: 0.35; }
+    .status-banner .hi { color: #fbbf24; font-weight: 700; }
+
+    .map-pick-banner {
+      pointer-events: auto;
+      background: var(--violet);
+      color: #fff;
+      border-radius: 16px;
+      padding: 10px 13px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       MINIMAL FLOATING MAP BUTTONS
+    ========================================================= */
+    .fab-rail {
+      position: fixed;
+      right: 14px;
+      top: 132px;
+      z-index: 750;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .fab {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-float);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      transition: transform 0.15s ease;
+    }
+    .fab:active { transform: scale(0.92); }
+    .fab.chat {
+      background: var(--ink);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .fab-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--sos);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+    .fab-dot.show { display: flex; }
+
+    /* =========================================================
+       CLEAN BOTTOM SHEET / DESKTOP SIDEBAR
+    ========================================================= */
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 850;
+      background: var(--surface-solid);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      box-shadow: var(--shadow-sheet);
+      max-height: 62dvh;
+      display: flex;
+      flex-direction: column;
+      transition: max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .sheet.collapsed { max-height: 76px; }
+
+    .sheet-grabber {
+      padding: 10px 18px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .grabber-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .grabber-bar {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .grabber-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .sheet-min-btn {
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .sheet-scroll {
+      padding: 4px 18px 22px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    @media (min-width: 900px) {
+      .top-bar {
+        top: 18px;
+        left: 18px;
+        right: auto;
+        width: 420px;
+      }
+      .sheet {
+        top: 132px;
+        left: 18px;
+        right: auto;
+        bottom: 18px;
+        width: 420px;
+        max-height: none !important;
+        border-radius: 24px;
+        box-shadow: var(--shadow-float);
+        border: 1px solid var(--line);
+      }
+      .sheet-grabber { display: none; }
+      .sheet-scroll { padding-top: 16px; }
+      .fab-rail { top: 18px; right: 18px; }
+      .status-banner {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    }
+
+    /* =========================================================
+       CLEAN SUB-TABS FOR STAFF INTERFACE
+    ========================================================= */
+    .segmented-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-muted);
+      padding: 3.5px;
+      border-radius: 13px;
+      gap: 4px;
+    }
+    .segmented-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-muted);
+      padding: 3.5px;
+      border-radius: 13px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--surface-solid);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =========================================================
+       UI PRIMITIVES
+    ========================================================= */
+    .pin-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .pin-meta { min-width: 0; }
+    .pin-meta small {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+    .pin-meta strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      font-family: 'Inter', monospace;
+      margin-top: 1px;
+    }
+
+    .chip-action {
+      border: 1px solid var(--line-strong);
+      background: var(--surface-solid);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip-action:active { transform: scale(0.96); }
+
+    .btn-hero-sos {
+      border: none;
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      background: var(--sos);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      width: 100%;
+      box-shadow: 0 10px 24px -4px rgba(239, 68, 68, 0.40);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .btn-hero-sos:active { transform: scale(0.985); background: var(--sos-dark); }
+    .btn-hero-sos span.sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .action-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .soft-pill-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 11px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .soft-pill-btn:active { transform: scale(0.97); }
+    .soft-pill-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .photo-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .photo-strip::-webkit-scrollbar { display: none; }
+
+    .photo-thumb {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--line-strong);
+      cursor: pointer;
+      background: var(--ink);
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .soft-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .staff-picker-card {
+      background: var(--cobalt-soft);
+      border: 1.5px solid rgba(37, 99, 235, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .mini-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .service-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .srv-option {
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface-solid);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.15s ease;
+    }
+    .srv-option.selected {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+    .srv-option .ico { font-size: 20px; }
+    .srv-option strong { display: block; font-size: 12.5px; font-weight: 700; }
+    .srv-option small { display: block; font-size: 10px; opacity: 0.72; }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .prob-pill {
+      border: 1px solid var(--line-strong);
+      background: var(--surface-solid);
+      color: var(--ink);
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      line-height: 1.25;
+    }
+    .prob-pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .input-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .clean-input, .clean-select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      font-size: 12.5px;
+      background: var(--surface-solid);
+      color: var(--ink);
+      outline: none;
+    }
+    .clean-input:focus, .clean-select:focus { border-color: var(--ink); }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); opacity: 0.92; }
+
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-emerald {
+      background: var(--emerald-dark);
+      color: #fff;
+      box-shadow: 0 6px 18px -4px rgba(5, 150, 105, 0.38);
+    }
+    .btn-cobalt {
+      background: var(--cobalt);
+      color: #fff;
+      box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.32);
+    }
+    .btn-violet {
+      background: var(--violet);
+      color: #fff;
+      box-shadow: 0 6px 18px -4px rgba(124, 58, 237, 0.32);
+    }
+    .btn-amber {
+      background: var(--amber);
+      color: var(--ink);
+    }
+    .btn-tg {
+      background: var(--tg);
+      color: #fff;
+    }
+    .btn-ghost { background: var(--surface-muted); color: var(--ink); }
+    .btn-danger-soft { background: var(--sos-soft); color: var(--sos-dark); }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Saved Accounts Chips */
+    .saved-acc-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .saved-acc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .saved-acc-chip:active { transform: scale(0.96); background: var(--surface-muted); }
+    .saved-acc-chip small { font-weight: 500; color: var(--ink-secondary); font-size: 10.5px; }
+    .saved-acc-del {
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Staff Pill Chips */
+    .staff-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .staff-chip {
+      border: 1.5px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .staff-chip.selected {
+      background: var(--cobalt);
+      color: #fff;
+      border-color: var(--cobalt);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+    .staff-chip small { font-weight: 500; opacity: 0.78; font-size: 10.5px; }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+    }
+    .toggle-text strong { display: block; font-size: 12.5px; color: var(--ink); }
+    .toggle-text small { display: block; font-size: 11px; color: var(--ink-secondary); line-height: 1.35; }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+      transition: transform 0.2s ease;
+    }
+    .switch input:checked + .slider { background: var(--emerald-dark); }
+    .switch input:checked + .slider::before { transform: translateX(19px); }
+
+    /* Cambodia Plate Tag */
+    .plate-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1.5px solid #1e3a8a;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .plate-tag::before {
+      content: '';
+      width: 3.5px;
+      height: 10px;
+      border-radius: 2px;
+      background: #1d4ed8;
+    }
+
+    /* =========================================================
+       WAITING RADAR ANIMATION
+    ========================================================= */
+    .wait-stage-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 11px;
+    }
+
+    .pulse-orb {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pulse-wave {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, 0.22);
+      animation: softPulse 2.2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+    }
+    .pulse-wave.w2 { animation-delay: 0.75s; }
+    .pulse-wave.w3 { animation-delay: 1.5s; }
+
+    @keyframes softPulse {
+      0% { transform: scale(0.45); opacity: 0.9; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .orb-core {
+      position: relative;
+      z-index: 2;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      animation: gentleBob 1.8s ease-in-out infinite;
+    }
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .wait-heading {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .holiday-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Tracking & Alert Cards */
+    .track-card {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .p-step {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .p-step.done { background: var(--emerald-dark); color: #fff; }
+    .p-step.now { background: var(--ink); color: #fff; }
+
+    .driver-card-mini {
+      background: var(--surface-solid);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .kpi {
+      background: var(--surface-solid);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      border: 1px solid var(--line);
+    }
+    .kpi small { display: block; font-size: 10px; color: var(--ink-secondary); margin-bottom: 2px; }
+    .kpi strong { font-size: 13.5px; font-weight: 800; color: var(--ink); font-family: 'Inter', sans-serif; }
+
+    /* Location Change Alert Banner */
+    .loc-change-alert {
+      background: var(--violet-soft);
+      border: 1.5px solid rgba(124, 58, 237, 0.35);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .request-alert-card {
+      background: var(--sos-soft);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .issue-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      color: var(--sos-dark);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* Fleet & Garage Cards */
+    .fleet-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .truck-row-card {
+      background: var(--surface-solid);
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.16s ease;
+    }
+    .truck-row-card.selected { border-color: var(--cobalt); background: var(--cobalt-soft); }
+    .truck-row-card.assigned { border-color: var(--emerald-dark); background: var(--emerald-soft); }
+    .truck-row-card.broken {
+      opacity: 0.62;
+      background: var(--surface-muted);
+      border-style: dashed;
+    }
+
+    .truck-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .truck-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .truck-row-card.assigned .truck-avatar { background: var(--emerald-dark); }
+    .truck-row-card.broken .truck-avatar { background: #64748b; }
+
+    .truck-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .truck-sub { font-size: 11px; color: var(--ink-secondary); margin-top: 2px; }
+
+    .truck-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .fit-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+    }
+    .fit-pill.warn { background: var(--sos-soft); color: var(--sos-dark); }
+
+    .garage-card {
+      background: var(--surface-solid);
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .garage-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .garage-trucks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .check-truck-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-solid);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .check-truck-item input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--ink);
+    }
+
+    /* =========================================================
+       MODALS (LOGIN, CHAT, REPLACE TRUCK, GARAGE EDITOR)
+    ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1600;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      background: var(--surface-solid);
+      border-radius: 26px 26px 0 0;
+      padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      overflow-y: auto;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+      animation: riseUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 900px) {
+      .modal-overlay {
+        align-items: center;
+        padding: 20px;
+      }
+      .modal-card {
+        border-radius: 24px;
+        max-height: 86dvh;
+      }
+    }
+
+    @keyframes riseUp {
+      from { transform: translateY(30px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Google Login Button */
+    .btn-gmail {
+      border: 1.5px solid var(--line-strong);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+    }
+    .btn-gmail:active { background: var(--surface-muted); }
+
+    /* Chat Drawer */
+    .chat-box {
+      width: 100%;
+      max-width: 460px;
+      height: 78dvh;
+      background: var(--bg);
+      border-radius: 26px 26px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: riseUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 900px) {
+      .chat-overlay-pos {
+        align-items: center;
+        justify-content: flex-end;
+        padding: 20px;
+      }
+      .chat-box {
+        width: 395px;
+        height: 610px;
+        max-height: 88dvh;
+        border-radius: 24px;
+      }
+    }
+
+    .chat-top {
+      background: var(--surface-solid);
+      border-bottom: 1px solid var(--line);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tg-status-bar {
+      background: var(--tg-soft);
+      color: #0369a1;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(0, 136, 204, 0.14);
+    }
+    .tg-status-bar a {
+      color: var(--tg);
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bubble-wrap { display: flex; flex-direction: column; max-width: 82%; }
+    .bubble-wrap.mine { align-self: flex-end; align-items: flex-end; }
+    .bubble-wrap.theirs { align-self: flex-start; align-items: flex-start; }
+    .bubble-wrap.sys { align-self: center; align-items: center; max-width: 92%; }
+
+    .sender-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+      padding: 0 5px;
+    }
+
+    .bubble {
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .bubble-wrap.mine .bubble { background: var(--ink); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble-wrap.theirs .bubble { background: var(--surface-solid); color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+    .bubble-wrap.sys .bubble {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .tg-delivery-tag {
+      font-size: 9.5px;
+      color: var(--tg);
+      font-weight: 700;
+      margin-top: 2px;
+      padding: 0 4px;
+    }
+
+    .chat-img {
+      display: block;
+      width: 100%;
+      max-width: 210px;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 11px;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .chat-loc {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .bubble-wrap.theirs .chat-loc { background: var(--cobalt-soft); color: var(--cobalt); font-weight: 600; }
+
+    .quick-strip {
+      padding: 8px 12px 4px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      background: var(--surface-solid);
+      border-top: 1px solid var(--line);
+      scrollbar-width: none;
+    }
+    .quick-strip::-webkit-scrollbar { display: none; }
+
+    .q-chip {
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chat-form {
+      padding: 10px 12px 12px;
+      background: var(--surface-solid);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .icon-sq {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      gap: 14px;
+    }
+    .lightbox img { max-width: 100%; max-height: 80dvh; border-radius: 16px; object-fit: contain; }
+
+    /* =========================================================
+       CLEAN LEAFLET MAP MARKERS (GARAGES + TRUCKS + CUSTOMER)
+    ========================================================= */
+    .leaflet-div-icon { background: transparent !important; border: none !important; }
+
+    .pin-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -40%);
+    }
+
+    .cust-orb { position: relative; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+    .cust-ring {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.34);
+      animation: pingRing 1.6s ease-out infinite;
+    }
+    .cust-dot {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--sos);
+      border: 3px solid #fff;
+      box-shadow: 0 3px 10px rgba(239, 68, 68, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .cust-dot.pending { background: var(--violet); }
+
+    @keyframes pingRing {
+      0% { transform: scale(0.6); opacity: 0.95; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .truck-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      transition: transform 0.2s ease;
+    }
+    .pin-stack.selected .truck-orb { background: var(--cobalt); transform: scale(1.1); }
+    .pin-stack.assigned .truck-orb { background: var(--emerald-dark); transform: scale(1.14); }
+    .pin-stack.broken .truck-orb { background: #64748b; opacity: 0.72; }
+
+    .garage-orb {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .pin-label {
+      margin-top: 3px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+    }
+    .pin-label.sos { color: var(--sos-dark); border-color: rgba(239, 68, 68, 0.35); }
+    .pin-label.pending { color: var(--violet); border-color: rgba(124, 58, 237, 0.4); }
+    .pin-label.garage { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .route-animated { stroke-dasharray: 8, 8; animation: dashMove 1s linear infinite; }
+    @keyframes dashMove { to { stroke-dashoffset: -16; } }
+
+    .leaflet-control-attribution { font-size: 9px !important; background: rgba(255, 255, 255, 0.72) !important; }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 122px;
+      left: 50%;
+      transform: translate(-50%, -8px);
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 3500;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden Photo Inputs -->
+  <input id="reqCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleRequestPhotoInput(event)" />
+  <input id="reqGalleryInput" type="file" accept="image/*" multiple class="hidden" onchange="handleRequestPhotoInput(event)" />
+  <input id="chatPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleChatPhotoInput(event)" />
+
+  <!-- Map Layers -->
+  <div id="osmMap"></div>
+  <canvas id="offlineCanvas" class="hidden"></canvas>
+
+  <!-- Frosted Glass Top Bar -->
+  <div class="top-bar">
+    <div class="glass-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark">🚛</div>
+          <div class="brand-info">
+            <div class="brand-title">Service Crew សេវាកម្ម</div>
+            <div id="headerSubText" class="brand-sub">២៤ម៉ោង • សេវាឡានអូស និងឡានស្ទូច</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="mapSourcePill" class="map-pill" type="button" onclick="cycleTileServer()">
+            <span class="dot"></span><span>OSM</span>
+          </button>
+          <button id="accountBtn" class="account-pill" type="button" onclick="openLoginModal()">
+            👤 ចូលគណនី
+          </button>
+        </div>
+      </div>
+
+      <!-- Clean Interface Separation Indicator (Customer vs Staff) -->
+      <div id="modeStrip" class="mode-strip">
+        <span id="modeBadgeText" class="mode-badge">👤 ទម្រង់អតិថិជន</span>
+        <button id="modeSwitchBtn" class="mode-switch-link" type="button" onclick="openLoginModal(true)">
+          ប្តូរទម្រង់ <span id="otherModeBadge" class="pill-count">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Map Picking Mode Banner -->
+    <div id="mapPickBanner" class="map-pick-banner hidden">
+      <span id="mapPickText">👆 ចុចលើផែនទីដើម្បីជ្រើសរើសទីតាំងថ្មី</span>
+      <button class="chip-action" style="padding:5px 10px; font-size:11px;" type="button" onclick="cancelMapPickMode()">បោះបង់</button>
+    </div>
+
+    <!-- Floating Live Trip Status -->
+    <div id="floatingEta" class="status-banner hidden">
+      <span id="floatStatusIcon">⏳</span>
+      <span id="floatText">កំពុងរង់ចាំឡានទទួល...</span>
+    </div>
+  </div>
+
+  <!-- Minimal Floating Action Rail -->
+  <div class="fab-rail">
+    <button class="fab chat" title="ឆាតផ្ទាល់ + Telegram" onclick="openChat()">
+      💬
+      <span id="chatFabBadge" class="fab-dot">0</span>
+    </button>
+    <button class="fab" title="ទីតាំង GPS ខ្ញុំ" onclick="locateCustomerGPS()">🎯</button>
+    <button class="fab" title="មើលផែនទីទាំងមូល" onclick="fitAllMarkers()">🗺️</button>
+  </div>
+
+  <!-- Clean Bottom Sheet -->
+  <div id="bottomSheet" class="sheet">
+    <div class="sheet-grabber" onclick="cycleSheetHeight()">
+      <div class="grabber-center">
+        <div class="grabber-bar"></div>
+        <span id="sheetHintText" class="grabber-hint">ចុចលើផែនទីដើម្បីដាក់ទីតាំង</span>
+      </div>
+      <button id="sheetToggleBtn" class="sheet-min-btn" type="button">ផែនទី</button>
+    </div>
+
+    <div class="sheet-scroll">
+      <!-- ================================================================
+           CUSTOMER INTERFACE (ទម្រង់សម្រាប់អតិថិជន)
+      ================================================================ -->
+      <div id="customerPanel" style="display:flex; flex-direction:column; gap:12px;">
+
+        <!-- Default Customer Request Form -->
+        <div id="custFormSection" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="pin-strip">
+            <div class="pin-meta">
+              <small>📍 ទីតាំង GPS របស់អ្នក</small>
+              <strong id="custCoordsText">11.55640, 104.92820</strong>
+            </div>
+            <button class="chip-action" type="button" onclick="locateCustomerGPS()">🎯 ចាប់ GPS</button>
+          </div>
+
+          <button id="btnQuickSOS" class="btn-hero-sos" type="button" onclick="sendQuickSOSRequest()">
+            <span>🆘 ហៅឡានភ្លាមៗ</span>
+            <span class="sub">ផ្ញើតែទីតាំង GPS មិនបាច់បំពេញព័ត៌មាន</span>
+          </button>
+
+          <div class="action-pills">
+            <button class="soft-pill-btn" type="button" onclick="triggerRequestPhoto('camera')">
+              <span>📷</span><span id="photoPillLabel">ថតរូបស្ថានភាព</span>
+            </button>
+            <button id="btnToggleDetails" class="soft-pill-btn" type="button" onclick="toggleOptionalDetails()">
+              <span>📝</span><span>បំពេញព័ត៌មាន ▾</span>
+            </button>
+          </div>
+
+          <div id="custPhotoPreviewStrip" class="photo-strip hidden"></div>
+
+          <!-- Expandable Optional Details -->
+          <div id="optionalDetailsDrawer" class="soft-card hidden">
+            <div class="mini-label">
+              <span>ប្រភេទឡានសេវា</span>
+              <button type="button" style="border:none; background:none; color:var(--cobalt); font-size:11px; font-weight:700; cursor:pointer;" onclick="triggerRequestPhoto('gallery')">+ រើសរូបពីទូរស័ព្ទ</button>
+            </div>
+
+            <div class="service-pair">
+              <div id="srvTow" class="srv-option selected" onclick="selectService('tow')">
+                <span class="ico">🚗</span>
+                <div><strong>ឡានអូស</strong><small>ខូច / គាំងកង់</small></div>
+              </div>
+              <div id="srvCrane" class="srv-option" onclick="selectService('crane')">
+                <span class="ico">🏗️</span>
+                <div><strong>ឡានស្ទូច</strong><small>ក្រឡាប់ / ធ្លាក់ប្រឡាយ</small></div>
+              </div>
+            </div>
+
+            <div class="mini-label"><span>បញ្ហារថយន្ត (មិនចាំបាច់ក៏បាន)</span></div>
+
+            <div class="problem-grid" id="issueChips">
+              <button class="prob-pill active" type="button" data-issue="គាំងកង់" onclick="pickIssue(this, 'គាំងកង់')">🔒 គាំងកង់</button>
+              <button class="prob-pill" type="button" data-issue="ក្រឡាប់ប៉ាស់ជើងឡើងលើ" onclick="pickIssue(this, 'ក្រឡាប់ប៉ាស់ជើងឡើងលើ')">🔄 ក្រឡាប់ប៉ាស់ជើងឡើងលើ</button>
+              <button class="prob-pill" type="button" data-issue="ឡានខូចម៉ាស៊ីន" onclick="pickIssue(this, 'ឡានខូចម៉ាស៊ីន')">🔧 ខូចម៉ាស៊ីន</button>
+              <button class="prob-pill" type="button" data-issue="បែកកង់ / គ្មានកង់សាគួរ" onclick="pickIssue(this, 'បែកកង់ / គ្មានកង់សាគួរ')">🛞 បែកកង់</button>
+              <button class="prob-pill" type="button" data-issue="ឡានធ្លាក់ប្រឡាយ ត្រូវការស្ទូច" onclick="pickIssue(this, 'ឡានធ្លាក់ប្រឡាយ ត្រូវការស្ទូច')">🏗️ ធ្លាក់ប្រឡាយ</button>
+              <button class="prob-pill" type="button" data-issue="គ្រោះថ្នាក់ចរាចរណ៍" onclick="pickIssue(this, 'គ្រោះថ្នាក់ចរាចរណ៍')">🚨 គ្រោះថ្នាក់ចរាចរណ៍</button>
+            </div>
+
+            <div class="input-pair">
+              <input id="custCarModel" class="clean-input" type="text" placeholder="ម៉ូដែលឡាន (ឧ. Prius)" />
+              <input id="custPlate" class="clean-input" type="text" placeholder="ស្លាកលេខ (ឧ. 2AX-8899)" />
+            </div>
+
+            <div class="input-pair">
+              <input id="custPhone" class="clean-input" type="tel" placeholder="លេខទូរស័ព្ទ (012...)" />
+              <input id="custNote" class="clean-input" type="text" placeholder="ទីតាំងសម្គាល់..." />
+            </div>
+
+            <button id="btnPing" class="btn btn-dark" type="button" onclick="sendDetailedSOSRequest()">
+              📩 ផ្ញើសំណើ និងព័ត៌មាន
+            </button>
+          </div>
+        </div>
+
+        <!-- Waiting for Acceptance Animation -->
+        <div id="custWaitingBox" class="wait-stage-card hidden">
+          <div class="pulse-orb">
+            <div class="pulse-wave"></div>
+            <div class="pulse-wave w2"></div>
+            <div class="pulse-wave w3"></div>
+            <div class="orb-core">🚛</div>
+          </div>
+
+          <div class="wait-heading">
+            <span id="waitTitleText">កំពុងរង់ចាំឡានទទួលសំណើ</span>
+          </div>
+
+          <div id="holidayAutoBanner" class="holiday-pill hidden">
+            🎉 ថ្ងៃឈប់សម្រាក/បុណ្យ • ប្រព័ន្ធកំពុងរើសឡានស្វ័យប្រវត្តិ...
+          </div>
+
+          <div id="waitingSubText" style="font-size:12px; color:var(--ink-secondary); line-height:1.45;">
+            បានផ្ញើទីតាំងទៅក្រុមហ៊ុន Service Crew សេវាកម្ម ហើយ។
+          </div>
+
+          <div id="waitingSummary" class="soft-card" style="width:100%; text-align:left; font-size:12px;"></div>
+
+          <div class="action-pills" style="width:100%;">
+            <button class="soft-pill-btn" type="button" onclick="triggerRequestPhoto('camera')">📷 ថតរូបបន្ថែម</button>
+            <button class="soft-pill-btn" type="button" onclick="toggleWaitEditBox()">✏️ បន្ថែមព័ត៌មាន</button>
+          </div>
+
+          <div id="waitEditBox" class="soft-card hidden" style="width:100%; text-align:left;">
+            <div class="input-pair">
+              <input id="editCarModel" class="clean-input" type="text" placeholder="ម៉ូដែលឡាន..." />
+              <input id="editPlate" class="clean-input" type="text" placeholder="ស្លាកលេខ..." />
+            </div>
+            <div class="input-pair">
+              <input id="editPhone" class="clean-input" type="tel" placeholder="លេខទូរស័ព្ទ..." />
+              <input id="editNote" class="clean-input" type="text" placeholder="ទីតាំងសម្គាល់..." />
+            </div>
+            <button class="btn btn-emerald" style="padding:10px; font-size:12px;" type="button" onclick="saveOptionalInfoWhileWaiting()">
+              💾 រក្សាទុកព័ត៌មាន
+            </button>
+          </div>
+
+          <div class="btn-row" style="width:100%;">
+            <button class="btn btn-cobalt" style="padding:11px; font-size:12.5px;" type="button" onclick="openChat()">
+              💬 ឆាត <span id="waitChatBadge" class="pill-count">0</span>
+            </button>
+            <button class="btn btn-danger-soft" style="padding:11px; font-size:12.5px;" type="button" onclick="cancelRequest()">
+              បោះបង់
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Customer Tracking Card -->
+        <div id="custTrackingBox" class="track-card hidden">
+          <div class="progress-pills">
+            <div id="step1" class="p-step done">1. បានផ្ញើ</div>
+            <div id="step2" class="p-step">2. កំពុងមក</div>
+            <div id="step3" class="p-step">3. មកដល់</div>
+          </div>
+
+          <div>
+            <strong id="custStatusTitle" style="font-size:13.5px; color:#065f46;">🚚 ឡានកំពុងធ្វើដំណើរមករកអ្នក!</strong>
+            <div id="custStatusSub" style="font-size:12px; color:#334155; margin-top:2px;">តាមដានផ្ទាល់លើផែនទី</div>
+          </div>
+
+          <div id="assignedTruckInfo" class="driver-card-mini"></div>
+
+          <div class="kpi-row">
+            <div class="kpi"><small>ចម្ងាយ</small><strong id="custDist">-- km</strong></div>
+            <div class="kpi"><small>ពេលដល់</small><strong id="custEta">-- min</strong></div>
+            <div class="kpi"><small>ល្បឿន</small><strong id="custSpeed">0 km/h</strong></div>
+          </div>
+
+          <!-- Pending Location Change Status for Customer -->
+          <div id="custLocChangeStatus" class="loc-change-alert hidden">
+            <div style="font-size:12px; font-weight:700; color:var(--violet);">📍 កំពុងរង់ចាំបុគ្គលិកយល់ព្រមប្តូរទីតាំងថ្មី...</div>
+            <div id="custLocChangeCoords" style="font-size:11px; color:var(--ink-secondary);"></div>
+            <button class="btn btn-ghost" style="padding:8px; font-size:11.5px;" type="button" onclick="cancelPendingLocationChange()">បោះបង់ការស្នើប្តូរទីតាំង</button>
+          </div>
+
+          <!-- Request Location Change Mid-Trip Button -->
+          <button id="btnAskLocChange" class="btn btn-violet" style="padding:11px; font-size:12.5px;" type="button" onclick="startCustomerLocationChangePick()">
+            📍 ស្នើសុំប្តូរទីតាំងថ្មី (Change Location)
+          </button>
+
+          <div class="btn-row">
+            <button class="btn btn-cobalt" style="padding:11px; font-size:12.5px;" type="button" onclick="openChat()">
+              💬 ឆាត / រូបភាព <span id="trackChatBadge" class="pill-count">0</span>
+            </button>
+            <button class="btn btn-ghost" style="padding:11px; font-size:12.5px;" type="button" onclick="sendSMSFallback()">
+              📩 SMS GPS
+            </button>
+          </div>
+
+          <button class="btn btn-danger-soft" style="padding:9px; font-size:12px;" type="button" onclick="cancelRequest()">
+            បញ្ចប់ / បោះបង់សំណើ
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           STAFF / ADMIN INTERFACE (ទម្រង់សម្រាប់បុគ្គលិក / ម្ចាស់ក្រុមហ៊ុន)
+      ================================================================ -->
+      <div id="driverPanel" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <!-- Clean 3-Tab Staff Navigation -->
+        <div class="segmented-3">
+          <button id="sTabDispatch" class="seg-btn active" onclick="setStaffTab('dispatch')">
+            🚨 ការងារ <span id="sTabJobBadge" class="pill-count">0</span>
+          </button>
+          <button id="sTabGarages" class="seg-btn" onclick="setStaffTab('garages')">
+            🏢 ទីតាំង/ការ៉ាស
+          </button>
+          <button id="sTabSettings" class="seg-btn" onclick="setStaffTab('settings')">
+            ⚙️ កំណត់
+          </button>
+        </div>
+
+        <!-- STAFF TAB 1: DISPATCH & FLEET -->
+        <div id="staffDispatchView" style="display:flex; flex-direction:column; gap:11px;">
+          <div class="mini-label">
+            <span>ស្ថានភាពប្រតិបត្តិការ</span>
+            <span id="driverStatusPill" class="fit-pill" style="background:var(--surface-muted); color:var(--ink-secondary);">IDLE</span>
+          </div>
+
+          <div id="noJobBox" class="soft-card">
+            <div style="font-size:12.5px; color:var(--ink-secondary); line-height:1.5;">
+              មិនទាន់មានអតិថិជនហៅសេវាទេ។ ឡានសេវា និងការ៉ាសទាំងអស់ត្រូវបានបង្ហាញលើផែនទី។
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-ghost" style="padding:10px; font-size:12px;" type="button" onclick="openChat()">
+                💬 ប្រអប់ឆាត <span id="drvIdleChatBadge" class="pill-count">0</span>
+              </button>
+              <button class="btn btn-ghost" style="padding:10px; font-size:12px;" type="button" onclick="resetDemo()">
+                ↻ Reset Demo
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Customer Request Card -->
+          <div id="activeJobBox" class="request-alert-card hidden">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <strong id="ownerJobHeader" style="color:var(--sos-dark); font-size:13.5px;">🚨 មានសំណើថ្មី!</strong>
+              <a id="callCustLink" href="tel:" class="chip-action" style="background:var(--sos); color:#fff; border:none;">📞 តេ</a>
+              <button id="askCustChatBtn" class="chip-action hidden" style="background:var(--cobalt); color:#fff; border:none;" type="button" onclick="openChat()">💬 ឆាត</button>
+            </div>
+
+            <div id="jobDetails" style="display:flex; flex-direction:column; gap:5px; font-size:12.5px;"></div>
+
+            <!-- Customer Situation Photos -->
+            <div id="ownerPhotoGallery" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+              <small style="font-size:11px; font-weight:700; color:var(--sos-dark);">📸 រូបភាពពីអតិថិជន (ចុចពង្រីក):</small>
+              <div id="ownerPhotoStrip" class="photo-strip"></div>
+            </div>
+
+            <!-- Pending Customer Location Change Request -->
+            <div id="staffLocChangeAlert" class="loc-change-alert hidden">
+              <strong style="font-size:12.5px; color:var(--violet);">📍 អតិថិជនស្នើសុំប្តូរទីតាំងថ្មី!</strong>
+              <div id="staffLocChangeDesc" style="font-size:11.5px; color:var(--ink-secondary);"></div>
+              <div class="btn-row">
+                <button class="btn btn-emerald" style="padding:9px; font-size:12px;" type="button" onclick="respondLocationChange(true)">✅ យល់ព្រមប្តូរ</button>
+                <button class="btn btn-danger-soft" style="padding:9px; font-size:12px;" type="button" onclick="respondLocationChange(false)">✖ បដិសេធ</button>
+              </div>
+            </div>
+
+            <!-- Enroute Metrics + Assigned Staff Info + Replace Truck/Driver Button -->
+            <div id="ownerActiveMetrics" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+              <div id="ownerAssignedStaffCard" class="driver-card-mini"></div>
+
+              <div class="kpi-row">
+                <div class="kpi"><small>ចម្ងាយ</small><strong id="drvDist">-- km</strong></div>
+                <div class="kpi"><small>ពេលដល់</small><strong id="drvEta">-- min</strong></div>
+                <div class="kpi"><small>ល្បឿន</small><strong id="drvSpeed">0 km/h</strong></div>
+              </div>
+
+              <!-- REPLACE TRUCK OR CHANGE DRIVER EVEN WHILE ON THE WAY -->
+              <button class="btn btn-amber" style="padding:11px; font-size:12.5px;" type="button" onclick="openReplaceTruckModal()">
+                🔁 ប្តូរឡាន ឬប្តូរបុគ្គលិកបើកឡានជំនួស
+              </button>
+
+              <div class="btn-row">
+                <button id="btnRealGPS" class="btn btn-dark" style="padding:10px; font-size:12px;" type="button" onclick="toggleRealDriverGPS()">
+                  📡 GPS ពិត
+                </button>
+                <button class="btn btn-ghost" style="padding:10px; font-size:12px;" type="button" onclick="openExternalNav()">
+                  🧭 នាំផ្លូវ
+                </button>
+              </div>
+            </div>
+
+            <button class="btn btn-cobalt" style="padding:10px; font-size:12.5px;" type="button" onclick="openChat()">
+              💬 ឆាតជាមួយអតិថិជន <span id="drvActiveChatBadge" class="pill-count">0</span>
+            </button>
+          </div>
+
+          <div class="mini-label">
+            <span>១. ជ្រើសរើសឡានសេវា (4 គ្រឿង)</span>
+            <span id="holidayQuickChip" class="fit-pill hidden" style="background:var(--amber-soft); color:var(--amber-dark);">🎉 Auto-Holiday ON</span>
+          </div>
+
+          <div id="fleetList" class="fleet-stack"></div>
+
+          <!-- 2. CHOOSE WHICH STAFF DRIVES & CONTACTS THE CUSTOMER -->
+          <div id="dispatchStaffPickerBox" class="staff-picker-card hidden">
+            <div class="mini-label" style="color:var(--cobalt);">
+              <span>២. ជ្រើសរើសបុគ្គលិកបើកឡាន &amp; ទាក់ទងអតិថិជន</span>
+              <button type="button" style="border:none; background:none; color:var(--cobalt); font-size:11px; font-weight:800; cursor:pointer;" onclick="toggleQuickAddStaff()">＋ បន្ថែមឈ្មោះ</button>
+            </div>
+
+            <div id="dispatchStaffChips" class="staff-chip-row"></div>
+
+            <!-- Inline Quick Add Staff -->
+            <div id="quickAddStaffForm" class="hidden" style="display:flex; flex-direction:column; gap:7px; padding-top:4px; border-top:1px dashed rgba(37,99,235,0.25);">
+              <div class="input-pair">
+                <input id="quickStaffName" class="clean-input" type="text" placeholder="ឈ្មោះបុគ្គលិកថ្មី..." />
+                <input id="quickStaffPhone" class="clean-input" type="tel" placeholder="លេខទូរស័ព្ទ (012...)" />
+              </div>
+              <button class="btn btn-dark" style="padding:8px; font-size:12px;" type="button" onclick="addStaffFromQuickForm()">
+                💾 បន្ថែម និងជ្រើសរើសបុគ្គលិកនេះ
+              </button>
+            </div>
+          </div>
+
+          <button id="btnDispatchTruck" class="btn btn-emerald hidden" type="button" onclick="dispatchSelectedTruck()">
+            ✅ ទទួល &amp; បញ្ជូនឡាននេះទៅជួយ
+          </button>
+        </div>
+
+        <!-- STAFF TAB 2: GARAGES / SERVICE LOCATIONS -->
+        <div id="staffGaragesView" class="hidden" style="display:flex; flex-direction:column; gap:11px;">
+          <div class="mini-label">
+            <span>ទីតាំងក្រុមហ៊ុន / ការ៉ាសដាក់ឡាន</span>
+            <button class="chip-action" style="background:var(--ink); color:#fff; border:none;" type="button" onclick="openGarageEditor(null)">
+              ＋ បន្ថែមទីតាំង
+            </button>
+          </div>
+          <div id="garageList" class="fleet-stack"></div>
+        </div>
+
+        <!-- STAFF TAB 3: SETTINGS (STAFF ROSTER + HOLIDAY AUTO + TELEGRAM) -->
+        <div id="staffSettingsView" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+
+          <!-- Staff Roster Management Card -->
+          <div class="soft-card">
+            <div class="mini-label">
+              <span>👷 បញ្ជីឈ្មោះបុគ្គលិកបើកឡាន (Staff List)</span>
+              <span id="staffCountTag" class="fit-pill">4 នាក់</span>
+            </div>
+
+            <div id="settingsStaffList" class="fleet-stack"></div>
+
+            <div class="input-pair">
+              <input id="newStaffNameInput" class="clean-input" type="text" placeholder="ឈ្មោះបុគ្គលិកថ្មី..." />
+              <input id="newStaffPhoneInput" class="clean-input" type="tel" placeholder="លេខទូរស័ព្ទ..." />
+            </div>
+            <button class="btn btn-dark" style="padding:9px; font-size:12px;" type="button" onclick="addStaffFromSettings()">
+              ＋ បន្ថែមបុគ្គលិកថ្មី
+            </button>
+          </div>
+
+          <!-- Holiday Auto Select Driver Card -->
+          <div class="soft-card">
+            <div class="mini-label"><span>🎉 Auto Select Driver (ថ្ងៃឈប់សម្រាក / បុណ្យ)</span></div>
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <strong>បើកប្រព័ន្ធរើសឡានស្វ័យប្រវត្តិនៅថ្ងៃបុណ្យ</strong>
+                <small>រើសឡានដែលជិត និងសមស្របបំផុតដោយស្វ័យប្រវត្តិនៅថ្ងៃអាទិត្យ ឬថ្ងៃបុណ្យជាតិកម្ពុជា</small>
+              </div>
+              <label class="switch">
+                <input id="chkHolidayAuto" type="checkbox" onchange="updateSettingsFromUI()" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <strong>សាកល្បងរបៀបថ្ងៃបុណ្យឥឡូវនេះ (Simulate Holiday)</strong>
+                <small id="todayDateLabel">ថ្ងៃនេះ: ធម្មតា</small>
+              </div>
+              <label class="switch">
+                <input id="chkForceHoliday" type="checkbox" onchange="updateSettingsFromUI()" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Telegram Auto-Forward Card -->
+          <div class="soft-card">
+            <div class="mini-label">
+              <span>✈️ ភ្ជាប់ឆាតស្វ័យប្រវត្តិទៅ Telegram</span>
+              <span id="tgConfigPill" class="fit-pill" style="background:var(--tg-soft); color:var(--tg);">Ready</span>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <strong>ផ្ញើសារឆាត &amp; SOS ទៅ Telegram ស្វ័យប្រវត្តិ</strong>
+                <small>រាល់ពេលអតិថិជនឆាត ហៅឡាន ឬប្តូរទីតាំង នឹងផ្ញើចូល Telegram ភ្លាម</small>
+              </div>
+              <label class="switch">
+                <input id="chkTgAuto" type="checkbox" onchange="updateSettingsFromUI()" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <input id="tgBotToken" class="clean-input" type="text" placeholder="Bot Token (ឧ. 123456:ABC-DEF...)" onchange="updateSettingsFromUI()" />
+            <input id="tgChatId" class="clean-input" type="text" placeholder="Chat ID / Group ID (ឧ. -100123456789)" onchange="updateSettingsFromUI()" />
+            <input id="tgUsername" class="clean-input" type="text" placeholder="Telegram Username ក្រុមហ៊ុន (ឧ. @ServiceCrewKH)" onchange="updateSettingsFromUI()" />
+
+            <button class="btn btn-tg" style="padding:10px; font-size:12.5px;" type="button" onclick="testTelegramConnection()">
+              ✈️ សាកល្បងផ្ញើសារទៅ Telegram
+            </button>
+          </div>
+
+          <button class="btn btn-danger-soft" style="padding:10px; font-size:12px;" type="button" onclick="resetDemo()">
+            ↻ កំណត់ទិន្នន័យ Demo ឡើងវិញ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       MODAL 1: LOGIN WITH REMEMBERED USER & STAFF NAMES
+  ================================================================ -->
+  <div id="loginModal" class="modal-overlay hidden" onclick="handleOverlayClose(event, 'loginModal')">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div class="brand">
+          <div class="brand-mark">🚛</div>
+          <div>
+            <div style="font-size:15px; font-weight:800;">Service Crew សេវាកម្ម</div>
+            <div style="font-size:11px; color:var(--ink-secondary);">ជ្រើសរើសទម្រង់ និងចូលគណនី</div>
+          </div>
+        </div>
+        <button id="loginCloseBtn" class="icon-sq" type="button" onclick="closeModal('loginModal')">✕</button>
+      </div>
+
+      <!-- Role Split Selector -->
+      <div class="segmented-2">
+        <button id="loginRoleCust" class="seg-btn active" type="button" onclick="setLoginRoleTab('customer')">
+          👤 ទម្រង់អតិថិជន
+        </button>
+        <button id="loginRoleStaff" class="seg-btn" type="button" onclick="setLoginRoleTab('staff')">
+          👷 ទម្រង់បុគ្គលិក
+        </button>
+      </div>
+
+      <!-- Remembered Accounts Quick-Login Strip -->
+      <div id="savedAccountsBox" class="soft-card hidden" style="gap:8px; padding:11px;">
+        <div class="mini-label">
+          <span id="savedAccountsTitle">⭐ គណនីដែលបានចងចាំ (ចុចដើម្បីចូលភ្លាម)</span>
+        </div>
+        <div id="savedAccountsList" class="saved-acc-list"></div>
+      </div>
+
+      <!-- Auth Form (Auto-filled with remembered Name/Contact) -->
+      <div class="soft-card">
+        <div class="mini-label">
+          <span id="loginFormHeading">ចូលគណនីដោយលេខទូរស័ព្ទ ឬ Gmail</span>
+          <span style="font-size:10px; color:var(--emerald-dark);">💾 ចងចាំឈ្មោះស្វ័យប្រវត្តិ</span>
+        </div>
+
+        <input id="loginName" class="clean-input" type="text" placeholder="ឈ្មោះរបស់អ្នក (ឧ. សុខា / Dara)" />
+        <input id="loginPhone" class="clean-input" type="tel" placeholder="លេខទូរស័ព្ទ (ឧ. 012 889 900)" />
+        <input id="loginStaffPin" class="clean-input hidden" type="password" placeholder="លេខកូដបុគ្គលិក (Demo PIN: 1234)" value="1234" />
+
+        <button class="btn btn-dark" type="button" onclick="loginWithPhone()">
+          📱 ចូលដោយលេខទូរស័ព្ទ
+        </button>
+
+        <div style="display:flex; align-items:center; gap:8px; color:var(--ink-muted); font-size:11px; font-weight:600;">
+          <span style="flex:1; height:1px; background:var(--line);"></span>
+          <span>ឬ ចូលដោយ Gmail</span>
+          <span style="flex:1; height:1px; background:var(--line);"></span>
+        </div>
+
+        <input id="loginGmail" class="clean-input" type="email" placeholder="អ៊ីមែល Gmail (ឧ. name@gmail.com)" />
+        <button class="btn-gmail" type="button" onclick="loginWithGmail()">
+          <span style="font-size:16px; font-weight:900; color:#ea4335;">G</span>
+          <span>បន្តជាមួយ Gmail</span>
+        </button>
+      </div>
+
+      <button id="btnGuestContinue" class="btn btn-ghost" style="font-size:12.5px;" type="button" onclick="continueAsGuest()">
+        ⚡ ចូលប្រើភ្លាមៗដោយមិនបាច់ Login (អាសន្ន)
+      </button>
+
+      <div id="loggedInUserBox" class="pin-strip hidden">
+        <div class="pin-meta">
+          <small>គណនីបច្ចុប្បន្ន</small>
+          <strong id="loggedInUserLabel">-</strong>
+        </div>
+        <button class="chip-action" style="color:var(--sos-dark);" type="button" onclick="logoutUser()">ចាកចេញ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       MODAL 2: REPLACE TRUCK & CHOOSE REPLACEMENT STAFF MID-TRIP
+  ================================================================ -->
+  <div id="replaceModal" class="modal-overlay hidden" onclick="handleOverlayClose(event, 'replaceModal')">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h3 style="font-size:15px; font-weight:800;">🔁 ប្តូរឡាន / ប្តូរបុគ្គលិកជំនួស</h3>
+          <small style="font-size:11.5px; color:var(--ink-secondary);">ជ្រើសរើសបុគ្គលិក និងឡានថ្មីដើម្បីទៅជួយអតិថិជន</small>
+        </div>
+        <button class="icon-sq" type="button" onclick="closeModal('replaceModal')">✕</button>
+      </div>
+
+      <div class="soft-card">
+        <div class="mini-label"><span>១. មូលហេតុប្តូរ</span></div>
+        <select id="replaceReasonSelect" class="clean-select">
+          <option value="broken">⚠️ ឡានមុនខូចតាមផ្លូវ (ដាក់ស្ថានភាព ខូច/ជួសជុល)</option>
+          <option value="swap">🔄 ប្តូរឡាន ឬប្តូរតៃកុងដែលជិតជាង (ឡានមុននៅទំនេរ)</option>
+        </select>
+
+        <div class="mini-label"><span>២. បុគ្គលិកបើកឡាន &amp; ទាក់ទងអតិថិជន</span></div>
+        <select id="replaceStaffSelect" class="clean-select"></select>
+      </div>
+
+      <div class="mini-label"><span>៣. ជ្រើសរើសឡាន (រួមទាំងឡានបច្ចុប្បន្នបើប្តូរតែតៃកុង):</span></div>
+      <div id="replaceTruckList" class="fleet-stack"></div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       MODAL 3: ADD / EDIT GARAGE OR COMPANY LOCATION
+  ================================================================ -->
+  <div id="garageModal" class="modal-overlay hidden" onclick="handleOverlayClose(event, 'garageModal')">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 id="garageModalTitle" style="font-size:15px; font-weight:800;">🏢 កែសម្រួលទីតាំង/ការ៉ាស</h3>
+        <button class="icon-sq" type="button" onclick="closeModal('garageModal')">✕</button>
+      </div>
+
+      <input id="garageEditId" type="hidden" />
+
+      <div class="soft-card">
+        <input id="garageNameInput" class="clean-input" type="text" placeholder="ឈ្មោះទីតាំង / ការ៉ាស (ឧ. ការ៉ាស សែនសុខ)" />
+        <input id="garagePhoneInput" class="clean-input" type="tel" placeholder="លេខទូរស័ព្ទប្រចាំទីតាំង" />
+        <input id="garageInfoInput" class="clean-input" type="text" placeholder="ព័ត៌មានបន្ថែម / អាសយដ្ឋាន" />
+
+        <div class="pin-strip" style="background:#fff;">
+          <div class="pin-meta">
+            <small>📍 ទីតាំង GPS លើផែនទី</small>
+            <strong id="garageCoordsPreview">11.55640, 104.92820</strong>
+          </div>
+          <button class="chip-action" type="button" onclick="startGarageMapPick()">📍 រើសលើផែនទី</button>
+        </div>
+      </div>
+
+      <div class="mini-label"><span>ជ្រើសរើសឡានដែលប្រចាំការនៅទីតាំងនេះ:</span></div>
+      <div id="garageTruckCheckboxes" class="fleet-stack"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-emerald" type="button" onclick="saveGarageFromModal()">💾 រក្សាទុក</button>
+        <button id="btnDeleteGarage" class="btn btn-danger-soft" type="button" onclick="deleteCurrentGarage()">🗑️ លុបទីតាំង</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       MODAL 4: LIVE CHAT + AUTO TELEGRAM BRIDGE
+  ================================================================ -->
+  <div id="chatBackdrop" class="modal-overlay chat-overlay-pos hidden" onclick="handleOverlayClose(event, 'chatBackdrop')">
+    <div class="chat-box">
+      <div class="chat-top">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <div id="chatAvatar" style="width:36px; height:36px; border-radius:11px; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px;">🚚</div>
+          <div style="min-width:0;">
+            <h3 id="chatTitle" style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Service Crew សេវាកម្ម</h3>
+            <small id="chatSubtitle" style="font-size:11px; color:var(--ink-secondary);">តភ្ជាប់ផ្ទាល់ ២៤ម៉ោង</small>
+          </div>
+        </div>
+        <button class="icon-sq" type="button" onclick="closeChat()">✕</button>
+      </div>
+
+      <div id="tgStatusBar" class="tg-status-bar">
+        <span id="tgStatusText">✈️ Auto-Forward ទៅ Telegram: ON</span>
+        <a id="tgDirectLink" href="https://t.me/ServiceCrewKH" target="_blank" rel="noopener">បើក Telegram ↗</a>
+      </div>
+
+      <div id="chatMessages" class="chat-feed"></div>
+      <div id="chatQuickReplies" class="quick-strip"></div>
+
+      <form class="chat-form" onsubmit="handleChatSubmit(event)">
+        <button class="icon-sq" type="button" title="ផ្ញើរូបភាព" onclick="triggerChatPhoto()">📷</button>
+        <button class="icon-sq" type="button" title="ផ្ញើ GPS" onclick="sendLocationInChat()">📍</button>
+        <input id="chatInput" class="clean-input" type="text" placeholder="សរសេរសារ (ផ្ញើទៅ Telegram ស្វ័យប្រវត្តិ)..." autocomplete="off" />
+        <button class="btn btn-dark" style="width:44px; padding:10px;" type="submit">➤</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox hidden" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Photo" onclick="event.stopPropagation()" />
+    <button class="chip-action" type="button" onclick="closeLightbox()">✕ បិទរូបភាព</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================
+    // 1. PERSISTENT REMEMBERED PROFILES + APP STATE
+    // =========================================================
+    const STORAGE_KEY = 'service_crew_kh_v9';
+    const PROFILES_KEY = 'service_crew_remembered_profiles_v9';
+    const MAX_REQUEST_PHOTOS = 3;
+    let channel = null;
+    try {
+      if ('BroadcastChannel' in window) channel = new BroadcastChannel('service_crew_kh_ch9');
+    } catch (e) {}
+
+    // Persistent login memory (survives logout and Demo Reset!)
+    let rememberedProfiles = {
+      lastCustomer: { name: '', phone: '', gmail: '' },
+      lastStaff: { name: '', phone: '', gmail: '' },
+      accounts: [] // { id, role, name, phone, gmail, method }
+    };
+
+    function loadRememberedProfiles() {
+      try {
+        const raw = localStorage.getItem(PROFILES_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && p.lastCustomer && p.lastStaff && Array.isArray(p.accounts)) {
+            rememberedProfiles = p;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveRememberedProfiles() {
+      try { localStorage.setItem(PROFILES_KEY, JSON.stringify(rememberedProfiles)); } catch (e) {}
+    }
+
+    function rememberProfile(role, method, name, phone, gmail) {
+      const cleanName = (name || '').trim();
+      const cleanPhone = (phone || '').trim();
+      const cleanGmail = (gmail || '').trim();
+
+      const slot = role === 'staff' ? rememberedProfiles.lastStaff : rememberedProfiles.lastCustomer;
+      if (cleanName) slot.name = cleanName;
+      if (cleanPhone) slot.phone = cleanPhone;
+      if (cleanGmail) slot.gmail = cleanGmail;
+
+      if (cleanName || cleanPhone || cleanGmail) {
+        const contactKey = (method === 'gmail' ? cleanGmail : cleanPhone) || cleanName;
+        const existingIdx = rememberedProfiles.accounts.findIndex(
+          a => a.role === role && (
+            (contactKey && (a.phone === contactKey || a.gmail === contactKey)) ||
+            (cleanName && a.name.toLowerCase() === cleanName.toLowerCase())
+          )
+        );
+        const entry = {
+          id: existingIdx >= 0 ? rememberedProfiles.accounts[existingIdx].id : ('acc-' + Date.now()),
+          role,
+          method,
+          name: cleanName || (existingIdx >= 0 ? rememberedProfiles.accounts[existingIdx].name : (role === 'staff' ? 'បុគ្គលិក' : 'អតិថិជន')),
+          phone: cleanPhone || (existingIdx >= 0 ? rememberedProfiles.accounts[existingIdx].phone : ''),
+          gmail: cleanGmail || (existingIdx >= 0 ? rememberedProfiles.accounts[existingIdx].gmail : '')
+        };
+        if (existingIdx >= 0) rememberedProfiles.accounts.splice(existingIdx, 1);
+        rememberedProfiles.accounts.unshift(entry);
+        rememberedProfiles.accounts = rememberedProfiles.accounts.slice(0, 8);
+      }
+
+      saveRememberedProfiles();
+    }
+
+    // Major Cambodian Public Holidays (MM-DD)
+    const KH_HOLIDAYS = {
+      '01-01': 'ចូលឆ្នាំសកល',
+      '01-07': 'ទិវាជ័យជម្នះ ៧ មករា',
+      '03-08': 'ទិវាសិទ្ធិនារីអន្តរជាតិ',
+      '04-14': 'បុណ្យចូលឆ្នាំខ្មែរ',
+      '04-15': 'បុណ្យចូលឆ្នាំខ្មែរ',
+      '04-16': 'បុណ្យចូលឆ្នាំខ្មែរ',
+      '05-01': 'ទិវាពលកម្មអន្តរជាតិ',
+      '05-14': 'ព្រះរាជពិធីចម្រើនព្រះជន្ម',
+      '06-18': 'ព្រះរាជពិធីចម្រើនព្រះជន្មសម្តេចម៉ែ',
+      '09-24': 'ទិវាប្រកាសរដ្ឋធម្មនុញ្ញ',
+      '10-15': 'ទិវាគោរពព្រះវិញ្ញាណក្ខន្ធ',
+      '10-29': 'ព្រះរាជពិធីគ្រងរាជសម្បត្តិ',
+      '11-09': 'ទិវាបុណ្យឯករាជ្យជាតិ'
+    };
+
+    function getTodayHolidayInfo() {
+      const now = new Date();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const key = `${mm}-${dd}`;
+      if (KH_HOLIDAYS[key]) return { isHoliday: true, label: KH_HOLIDAYS[key] };
+      if (now.getDay() === 0 || now.getDay() === 6) return { isHoliday: true, label: 'ថ្ងៃឈប់សម្រាកចុងសប្តាហ៍' };
+      return { isHoliday: false, label: 'ថ្ងៃធ្វើការធម្មតា' };
+    }
+
+    function getTimeStr() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function createDefaultStaffRoster() {
+      return [
+        { id: 'st1', name: 'បង សុខា', phone: '012 331 188' },
+        { id: 'st2', name: 'បង ដារ៉ា', phone: '017 445 200' },
+        { id: 'st3', name: 'បង វាសនា', phone: '010 770 909' },
+        { id: 'st4', name: 'បង រដ្ឋា', phone: '096 209 5555' }
+      ];
+    }
+
+    function createDefaultGarages() {
+      return [
+        {
+          id: 'g1',
+          name: 'ការ៉ាសធំ សែនសុខ (HQ)',
+          phone: '012 331 188',
+          info: 'ទីស្នាក់ការកណ្តាល • ផ្លូវមិត្តភាពហាណូយ សែនសុខ',
+          lat: 11.5955,
+          lng: 104.8810
+        },
+        {
+          id: 'g2',
+          name: 'សាខា ទួលគោក (Toul Kork)',
+          phone: '017 445 200',
+          info: 'ចំណតឡានអូសរាប កណ្តាលក្រុងភ្នំពេញ',
+          lat: 11.5730,
+          lng: 104.8990
+        },
+        {
+          id: 'g3',
+          name: 'សាខា តាខ្មៅ / ច្បារអំពៅ',
+          phone: '096 209 5555',
+          info: 'ផ្លូវជាតិលេខ១ និងផ្លូវជាតិលេខ២',
+          lat: 11.5120,
+          lng: 104.9580
+        }
+      ];
+    }
+
+    function createDefaultFleet() {
+      return [
+        {
+          id: 't1',
+          garageId: 'g1',
+          defaultStaffId: 'st1',
+          plate: 'ភ្នំពេញ 3A-8811',
+          name: 'ឡានស្ទូចធំ ១០តោន',
+          specialty: 'ក្រឡាប់ / ធ្លាក់ប្រឡាយ',
+          icon: '🏗️',
+          handles: ['ក្រឡាប់ប៉ាស់ជើងឡើងលើ', 'ឡានធ្លាក់ប្រឡាយ ត្រូវការស្ទូច', 'គ្រោះថ្នាក់ចរាចរណ៍'],
+          lat: 11.5955,
+          lng: 104.8810,
+          status: 'available',
+          speedKmh: 0
+        },
+        {
+          id: 't2',
+          garageId: 'g2',
+          defaultStaffId: 'st2',
+          plate: 'ភ្នំពេញ 3B-4520',
+          name: 'ឡានអូសរាប + កង់រុញ',
+          specialty: 'គាំងកង់ / ឡានទាប',
+          icon: '🛻',
+          handles: ['គាំងកង់', 'ឡានខូចម៉ាស៊ីន', 'បែកកង់ / គ្មានកង់សាគួរ'],
+          lat: 11.5730,
+          lng: 104.8990,
+          status: 'available',
+          speedKmh: 0
+        },
+        {
+          id: 't3',
+          garageId: 'g3',
+          defaultStaffId: 'st3',
+          plate: 'កណ្តាល 3C-7709',
+          name: 'ឡានអូសរហ័ស ២៤ម៉ោង',
+          specialty: 'ខូចម៉ាស៊ីន / បែកកង់',
+          icon: '🚚',
+          handles: ['ឡានខូចម៉ាស៊ីន', 'បែកកង់ / គ្មានកង់សាគួរ', 'គាំងកង់'],
+          lat: 11.4833,
+          lng: 104.9460,
+          status: 'available',
+          speedKmh: 0
+        },
+        {
+          id: 't4',
+          garageId: 'g3',
+          defaultStaffId: 'st4',
+          plate: 'ភ្នំពេញ 3D-2095',
+          name: 'ឡានស្ទូច & អូស ២ក្នុង១',
+          specialty: 'ក្រឡាប់ + គាំងកង់',
+          icon: '🚛',
+          handles: ['ក្រឡាប់ប៉ាស់ជើងឡើងលើ', 'គាំងកង់', 'គ្រោះថ្នាក់ចរាចរណ៍', 'ឡានធ្លាក់ប្រឡាយ ត្រូវការស្ទូច'],
+          lat: 11.5295,
+          lng: 104.9670,
+          status: 'available',
+          speedKmh: 0
+        }
+      ];
+    }
+
+    function createDefaultState() {
+      return {
+        auth: {
+          loggedIn: false,
+          role: 'customer',
+          method: 'guest',
+          name: '',
+          contact: ''
+        },
+        settings: {
+          holidayAutoSelect: true,
+          forceHolidayMode: false,
+          tgAutoForward: true,
+          tgBotToken: '',
+          tgChatId: '',
+          tgUsername: 'ServiceCrewKH'
+        },
+        staffRoster: createDefaultStaffRoster(),
+        garages: createDefaultGarages(),
+        customer: {
+          lat: 11.5564,
+          lng: 104.9282,
+          service: 'tow',
+          problem: 'គាំងកង់',
+          quickMode: false,
+          customerName: '',
+          carModel: '',
+          carPlate: '',
+          phone: '',
+          note: '',
+          photos: [],
+          active: false,
+          pendingLocation: null
+        },
+        dispatch: {
+          selectedTruckId: 't2',
+          selectedStaffId: 'st2',
+          assignedTruckId: null,
+          assignedStaffId: null,
+          status: 'idle' // idle | waiting | enroute | arrived
+        },
+        trucks: createDefaultFleet(),
+        chat: {
+          messages: [
+            {
+              id: 'sys-1',
+              sender: 'system',
+              text: 'សូមស្វាគមន៍មកកាន់ Service Crew សេវាកម្ម! សារឆាតនឹងផ្ញើទៅ Telegram ក្រុមហ៊ុនដោយស្វ័យប្រវត្តិ។',
+              time: getTimeStr()
+            }
+          ],
+          unreadForCustomer: 0,
+          unreadForDriver: 0
+        }
+      };
+    }
+
+    let state = createDefaultState();
+    let currentRole = 'customer';
+    let staffSubTab = 'dispatch';
+    let loginRoleTab = 'customer';
+    let sheetMode = 'mid';
+    let detailsExpanded = false;
+    let chatOpen = false;
+    let simTimer = null;
+    let autoDispatchTimer = null;
+    let driverWatchId = null;
+
+    let mapPickMode = null;
+    let tempGarageCoords = { lat: 11.5564, lng: 104.9282 };
+
+    // =========================================================
+    // 2. STAFF ROSTER HELPERS
+    // =========================================================
+    function getStaffById(id) {
+      return (state.staffRoster || []).find(s => s.id === id) || null;
+    }
+
+    function getAssignedStaff() {
+      const assigned = getStaffById(state.dispatch.assignedStaffId);
+      if (assigned) return assigned;
+      const truck = getTruckById(state.dispatch.assignedTruckId);
+      if (truck) return getStaffById(truck.defaultStaffId) || state.staffRoster[0] || { id: 'st0', name: 'បុគ្គលិក Service Crew', phone: '' };
+      return state.staffRoster[0] || { id: 'st0', name: 'បុគ្គលិក Service Crew', phone: '' };
+    }
+
+    function getSelectedStaff() {
+      return getStaffById(state.dispatch.selectedStaffId) || state.staffRoster[0] || { id: 'st0', name: 'បុគ្គលិក', phone: '' };
+    }
+
+    function ensureStaffInRoster(name, phone) {
+      const cleanName = (name || '').trim();
+      const cleanPhone = (phone || '').trim();
+      if (!cleanName) return null;
+      if (!Array.isArray(state.staffRoster)) state.staffRoster = createDefaultStaffRoster();
+
+      const existing = state.staffRoster.find(s => s.name.toLowerCase() === cleanName.toLowerCase());
+      if (existing) {
+        if (cleanPhone) existing.phone = cleanPhone;
+        return existing;
+      }
+      const added = {
+        id: 'st-' + Date.now() + '-' + Math.random().toString(16).slice(2, 5),
+        name: cleanName,
+        phone: cleanPhone || '012 000 000'
+      };
+      state.staffRoster.push(added);
+      return added;
+    }
+
+    function selectStaffForDispatch(staffId) {
+      state.dispatch.selectedStaffId = staffId;
+      saveAndBroadcast();
+    }
+
+    function toggleQuickAddStaff() {
+      document.getElementById('quickAddStaffForm').classList.toggle('hidden');
+    }
+
+    function addStaffFromQuickForm() {
+      const name = document.getElementById('quickStaffName').value.trim();
+      const phone = document.getElementById('quickStaffPhone').value.trim();
+      if (!name) return showToast('⚠️ សូមបញ្ចូលឈ្មោះបុគ្គលិក');
+      const st = ensureStaffInRoster(name, phone);
+      if (st) {
+        state.dispatch.selectedStaffId = st.id;
+        rememberProfile('staff', 'phone', st.name, st.phone, '');
+      }
+      document.getElementById('quickStaffName').value = '';
+      document.getElementById('quickStaffPhone').value = '';
+      document.getElementById('quickAddStaffForm').classList.add('hidden');
+      saveAndBroadcast();
+      showToast(`✅ បានបន្ថែម និងជ្រើសរើស ${name}`);
+    }
+
+    function addStaffFromSettings() {
+      const name = document.getElementById('newStaffNameInput').value.trim();
+      const phone = document.getElementById('newStaffPhoneInput').value.trim();
+      if (!name) return showToast('⚠️ សូមបញ្ចូលឈ្មោះបុគ្គលិក');
+      const st = ensureStaffInRoster(name, phone);
+      if (st) rememberProfile('staff', 'phone', st.name, st.phone, '');
+      document.getElementById('newStaffNameInput').value = '';
+      document.getElementById('newStaffPhoneInput').value = '';
+      saveAndBroadcast();
+      showToast(`✅ បានបន្ថែមបុគ្គលិក ${name}`);
+    }
+
+    function removeStaffMember(staffId) {
+      if ((state.staffRoster || []).length <= 1) return showToast('⚠️ ត្រូវមានបុគ្គលិកយ៉ាងតិច ១ នាក់');
+      if (state.dispatch.assignedStaffId === staffId) return showToast('⚠️ បុគ្គលិកនេះកំពុងជាប់បេសកកម្ម');
+      state.staffRoster = state.staffRoster.filter(s => s.id !== staffId);
+      if (state.dispatch.selectedStaffId === staffId) {
+        state.dispatch.selectedStaffId = state.staffRoster[0].id;
+      }
+      saveAndBroadcast();
+      showToast('🗑️ បានលុបឈ្មោះបុគ្គលិក');
+    }
+
+    // =========================================================
+    // 3. TELEGRAM AUTO-FORWARD ENGINE
+    // =========================================================
+    async function sendToTelegramAuto(messageText, photoDataUrl = null) {
+      const cfg = state.settings || {};
+      if (!cfg.tgAutoForward) return { sent: false, mode: 'off' };
+      const token = (cfg.tgBotToken || '').trim();
+      const chatId = (cfg.tgChatId || '').trim();
+
+      if (!token || !chatId) return { sent: false, mode: 'not_configured' };
+
+      try {
+        if (photoDataUrl && photoDataUrl.startsWith('data:image')) {
+          const resBlob = await fetch(photoDataUrl);
+          const blob = await resBlob.blob();
+          const form = new FormData();
+          form.append('chat_id', chatId);
+          form.append('caption', messageText.slice(0, 1000));
+          form.append('photo', blob, 'situation.jpg');
+          const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendPhoto`, { method: 'POST', body: form });
+          return { sent: r.ok, mode: r.ok ? 'live_api' : 'api_error' };
+        } else {
+          const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text: messageText, disable_web_page_preview: false })
+          });
+          return { sent: r.ok, mode: r.ok ? 'live_api' : 'api_error' };
+        }
+      } catch (err) {
+        return { sent: false, mode: 'network_error' };
+      }
+    }
+
+    async function testTelegramConnection() {
+      updateSettingsFromUI();
+      const token = (state.settings.tgBotToken || '').trim();
+      const chatId = (state.settings.tgChatId || '').trim();
+      if (!token || !chatId) return showToast('⚠️ សូមបញ្ចូល Bot Token និង Chat ID ជាមុន');
+      showToast('✈️ កំពុងសាកល្បងផ្ញើទៅ Telegram...');
+      const res = await sendToTelegramAuto(`✅ Service Crew សេវាកម្ម\nតភ្ជាប់ Telegram Bot បានជោគជ័យ! (${getTimeStr()})`);
+      if (res.sent) showToast('✅ ផ្ញើទៅ Telegram បានជោគជ័យ!');
+      else showToast('⚠️ បរាជ័យ — សូមពិនិត្យ Bot Token ឬ Chat ID ម្តងទៀត');
+    }
+
+    // =========================================================
+    // 4. LOGIN WITH REMEMBERED USER & STAFF NAMES
+    // =========================================================
+    function openLoginModal(forSwitch = false) {
+      loginRoleTab = forSwitch ? (currentRole === 'customer' ? 'staff' : 'customer') : currentRole;
+      setLoginRoleTab(loginRoleTab);
+      document.getElementById('loginModal').classList.remove('hidden');
+
+      const userBox = document.getElementById('loggedInUserBox');
+      if (state.auth && state.auth.loggedIn) {
+        userBox.classList.remove('hidden');
+        const roleTxt = state.auth.role === 'staff' ? 'បុគ្គលិក' : 'អតិថិជន';
+        document.getElementById('loggedInUserLabel').textContent = `${state.auth.name || state.auth.contact} (${roleTxt})`;
+      } else {
+        userBox.classList.add('hidden');
+      }
+    }
+
+    function setLoginRoleTab(role) {
+      loginRoleTab = role;
+      document.getElementById('loginRoleCust').classList.toggle('active', role === 'customer');
+      document.getElementById('loginRoleStaff').classList.toggle('active', role === 'staff');
+      document.getElementById('loginStaffPin').classList.toggle('hidden', role !== 'staff');
+      document.getElementById('btnGuestContinue').classList.toggle('hidden', role === 'staff');
+
+      // Auto-fill remembered name, phone, and gmail for the selected role!
+      const mem = role === 'staff' ? rememberedProfiles.lastStaff : rememberedProfiles.lastCustomer;
+      document.getElementById('loginName').placeholder = role === 'staff'
+        ? 'ឈ្មោះបុគ្គលិក (ឧ. បង សុខា)'
+        : 'ឈ្មោះអតិថិជន (ឧ. សុវណ្ណ)';
+      document.getElementById('loginName').value = mem.name || '';
+      document.getElementById('loginPhone').value = mem.phone || '';
+      document.getElementById('loginGmail').value = mem.gmail || '';
+
+      renderSavedAccountsForRole(role);
+    }
+
+    function renderSavedAccountsForRole(role) {
+      const box = document.getElementById('savedAccountsBox');
+      const listEl = document.getElementById('savedAccountsList');
+      const filtered = (rememberedProfiles.accounts || []).filter(a => a.role === role);
+
+      if (!filtered.length) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      document.getElementById('savedAccountsTitle').textContent = role === 'staff'
+        ? '⭐ ឈ្មោះបុគ្គលិកដែលបានចងចាំ (ចុចដើម្បីចូលភ្លាម)'
+        : '⭐ ឈ្មោះអតិថិជនដែលបានចងចាំ (ចុចដើម្បីចូលភ្លាម)';
+
+      listEl.innerHTML = filtered.map(acc => {
+        const contactDisplay = acc.phone || acc.gmail || '';
+        const ico = acc.role === 'staff' ? '👷' : '👤';
+        return `
+          <div class="saved-acc-chip" onclick="quickLoginSavedAccount('${acc.id}')">
+            <span>${ico} ${escapeHtml(acc.name)}</span>
+            ${contactDisplay ? `<small>${escapeHtml(contactDisplay)}</small>` : ''}
+            <button type="button" class="saved-acc-del" title="លុប" onclick="deleteSavedAccount('${acc.id}', event)">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickLoginSavedAccount(accId) {
+      const acc = (rememberedProfiles.accounts || []).find(a => a.id === accId);
+      if (!acc) return;
+      document.getElementById('loginName').value = acc.name || '';
+      document.getElementById('loginPhone').value = acc.phone || '';
+      document.getElementById('loginGmail').value = acc.gmail || '';
+      loginRoleTab = acc.role;
+      completeLogin(acc.method || (acc.phone ? 'phone' : 'gmail'), acc.phone || acc.gmail || acc.name, acc.name, acc.phone, acc.gmail);
+    }
+
+    function deleteSavedAccount(accId, e) {
+      if (e) e.stopPropagation();
+      rememberedProfiles.accounts = (rememberedProfiles.accounts || []).filter(a => a.id !== accId);
+      saveRememberedProfiles();
+      renderSavedAccountsForRole(loginRoleTab);
+      showToast('បានលុបគណនីដែលបានចងចាំ');
+    }
+
+    function completeLogin(method, contactValue, explicitName = null, explicitPhone = null, explicitGmail = null) {
+      const nameVal = (explicitName !== null ? explicitName : document.getElementById('loginName').value).trim();
+      const phoneVal = (explicitPhone !== null ? explicitPhone : document.getElementById('loginPhone').value).trim();
+      const gmailVal = (explicitGmail !== null ? explicitGmail : document.getElementById('loginGmail').value).trim();
+
+      if (loginRoleTab === 'staff') {
+        const pin = document.getElementById('loginStaffPin').value.trim();
+        if (pin && pin !== '1234') {
+          return showToast('⚠️ លេខកូដបុគ្គលិកមិនត្រឹមត្រូវ (Demo PIN: 1234)');
+        }
+      }
+
+      const finalName = nameVal || (loginRoleTab === 'staff' ? 'បុគ្គលិក Service Crew' : 'អតិថិជន');
+
+      // Persist remembered user/staff name & contact
+      rememberProfile(loginRoleTab, method, finalName, phoneVal, gmailVal);
+
+      // If staff logs in with a name, also add/update them in the Staff Roster automatically!
+      if (loginRoleTab === 'staff' && nameVal) {
+        const st = ensureStaffInRoster(nameVal, phoneVal);
+        if (st && !state.dispatch.assignedTruckId) {
+          state.dispatch.selectedStaffId = st.id;
+        }
+      }
+
+      state.auth = {
+        loggedIn: true,
+        role: loginRoleTab,
+        method,
+        name: finalName,
+        contact: contactValue
+      };
+
+      if (loginRoleTab === 'customer') {
+        if (nameVal) state.customer.customerName = nameVal;
+        if (phoneVal && !state.customer.phone) {
+          state.customer.phone = phoneVal;
+          document.getElementById('custPhone').value = phoneVal;
+        }
+      }
+
+      currentRole = loginRoleTab;
+      closeModal('loginModal');
+      saveAndBroadcast();
+      fitAllMarkers();
+      showToast(currentRole === 'staff' ? `👷 ស្វាគមន៍បុគ្គលិក ${finalName}!` : `👤 ស្វាគមន៍ ${finalName}!`);
+    }
+
+    function loginWithPhone() {
+      const phone = document.getElementById('loginPhone').value.trim();
+      if (!phone || phone.length < 7) return showToast('⚠️ សូមបញ្ចូលលេខទូរស័ព្ទឱ្យបានត្រឹមត្រូវ');
+      completeLogin('phone', phone);
+    }
+
+    function loginWithGmail() {
+      const email = document.getElementById('loginGmail').value.trim();
+      if (!email || !email.includes('@')) return showToast('⚠️ សូមបញ្ចូលអាសយដ្ឋាន Gmail ឱ្យបានត្រឹមត្រូវ');
+      completeLogin('gmail', email);
+    }
+
+    function continueAsGuest() {
+      const typedName = document.getElementById('loginName').value.trim() || rememberedProfiles.lastCustomer.name || 'អតិថិជន';
+      if (typedName && typedName !== 'អតិថិជន') {
+        rememberProfile('customer', 'guest', typedName, document.getElementById('loginPhone').value.trim(), '');
+      }
+      state.auth = {
+        loggedIn: true,
+        role: 'customer',
+        method: 'guest',
+        name: typedName,
+        contact: 'Guest'
+      };
+      state.customer.customerName = typedName;
+      currentRole = 'customer';
+      closeModal('loginModal');
+      saveAndBroadcast();
+      showToast(`👤 ចូលប្រើជា ${typedName}`);
+    }
+
+    function logoutUser() {
+      state.auth = { loggedIn: false, role: 'customer', method: 'guest', name: '', contact: '' };
+      currentRole = 'customer';
+      saveAndBroadcast();
+      showToast('បានចាកចេញ (ឈ្មោះត្រូវបានចងចាំទុក)');
+      openLoginModal(false);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function handleOverlayClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    // =========================================================
+    // 5. PHOTO COMPRESSION & LIGHTBOX
+    // =========================================================
+    function compressImageFile(file, maxSide = 800, quality = 0.66) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read_error'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('img_error'));
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+              else { w = Math.round((w * maxSide) / h); h = maxSide; }
+            }
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, w);
+            c.height = Math.max(1, h);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            try { resolve(c.toDataURL('image/jpeg', quality)); }
+            catch (err) { reject(err); }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function triggerRequestPhoto(mode) {
+      if ((state.customer.photos || []).length >= MAX_REQUEST_PHOTOS) {
+        return showToast(`អាចផ្ញើរូបភាពបានច្រើនបំផុត ${MAX_REQUEST_PHOTOS} សន្លឹក`);
+      }
+      const el = document.getElementById(mode === 'camera' ? 'reqCameraInput' : 'reqGalleryInput');
+      el.value = '';
+      el.click();
+    }
+
+    async function handleRequestPhotoInput(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      if (!Array.isArray(state.customer.photos)) state.customer.photos = [];
+
+      const slotsLeft = MAX_REQUEST_PHOTOS - state.customer.photos.length;
+      const toProcess = files.slice(0, slotsLeft);
+      if (!toProcess.length) return;
+
+      showToast('📸 កំពុងរៀបចំរូបភាព...');
+      let added = 0;
+      for (const f of toProcess) {
+        try {
+          const url = await compressImageFile(f, 800, 0.66);
+          state.customer.photos.push(url);
+          added++;
+        } catch (err) {}
+      }
+
+      if (added > 0) {
+        if (state.customer.active) {
+          const latest = state.customer.photos[state.customer.photos.length - 1];
+          pushChatAndTelegram('customer', `📸 បានផ្ញើរូបភាពស្ថានភាព (${added} សន្លឹក)`, null, latest);
+        }
+        saveAndBroadcast();
+        showToast(`✅ បានបន្ថែមរូបភាព ${added} សន្លឹក`);
+      }
+    }
+
+    function removeRequestPhoto(index, event) {
+      if (event) event.stopPropagation();
+      state.customer.photos.splice(index, 1);
+      saveAndBroadcast();
+    }
+
+    function triggerChatPhoto() {
+      const el = document.getElementById('chatPhotoInput');
+      el.value = '';
+      el.click();
+    }
+
+    async function handleChatPhotoInput(e) {
+      const file = (e.target.files || [])[0];
+      if (!file) return;
+      try {
+        const url = await compressImageFile(file, 800, 0.66);
+        const caption = currentRole === 'customer' ? '📸 រូបភាពស្ថានភាពរថយន្ត' : '📸 រូបភាពពីបុគ្គលិក';
+        pushChatAndTelegram(currentRole, caption, null, url);
+        showToast('✅ បានផ្ញើរូបភាពចូលឆាត');
+      } catch (err) {
+        showToast('⚠️ មិនអាចផ្ញើរូបភាពបានទេ');
+      }
+    }
+
+    function openLightbox(src) {
+      if (!src) return;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+      document.getElementById('lightboxImg').src = '';
+    }
+
+    // =========================================================
+    // 6. MAP ENGINE (LEAFLET OSM + GARAGES + TRUCKS + OFFLINE)
+    // =========================================================
+    const TILE_PROVIDERS = [
+      {
+        id: 'osm_hot',
+        label: 'OSM',
+        url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+        options: { maxZoom: 19, subdomains: 'abc', attribution: '&copy; OpenStreetMap' }
+      },
+      {
+        id: 'esri_street',
+        label: 'Street',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        options: { maxZoom: 19, attribution: '&copy; Esri &amp; OSM' }
+      },
+      {
+        id: 'osm_de',
+        label: 'OSM 2',
+        url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+        options: { maxZoom: 18, attribution: '&copy; OpenStreetMap' }
+      }
+    ];
+
+    let osmMap = null;
+    let activeTileLayer = null;
+    let tileProviderIdx = 0;
+    let tileErrorCount = 0;
+    let usingOfflineCanvas = false;
+
+    let custMarker = null;
+    let pendingLocMarker = null;
+    let truckMarkers = {};
+    let garageMarkers = {};
+    let routeShadow = null;
+    let routeLine = null;
+    let pendingRouteLine = null;
+    let lastCustKey = '';
+    let lastTruckKeys = {};
+    let lastGarageKeys = {};
+
+    const offlineCanvas = document.getElementById('offlineCanvas');
+    const ctx = offlineCanvas.getContext('2d');
+    let offlineCenter = { lat: 11.545, lng: 104.925 };
+    let offlineScale = 2400;
+
+    function getTruckById(id) {
+      return (state.trucks || []).find(t => t.id === id) || null;
+    }
+
+    function getGarageById(id) {
+      return (state.garages || []).find(g => g.id === id) || null;
+    }
+
+    function getActiveOrSelectedTruck() {
+      return getTruckById(state.dispatch.assignedTruckId) || getTruckById(state.dispatch.selectedTruckId) || state.trucks[0];
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.customer && parsed.dispatch && Array.isArray(parsed.trucks) && Array.isArray(parsed.garages)) {
+            if (!Array.isArray(parsed.staffRoster) || !parsed.staffRoster.length) {
+              parsed.staffRoster = createDefaultStaffRoster();
+            }
+            state = parsed;
+            if (state.auth && state.auth.role) currentRole = state.auth.role;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const m = params.get('mode');
+        if (m === 'staff' || m === 'customer') {
+          currentRole = m;
+          state.auth.role = m;
+          state.auth.loggedIn = true;
+        }
+      } catch (e) {}
+    }
+
+    function persistStateSafely() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        if (state.chat && Array.isArray(state.chat.messages)) {
+          for (const m of state.chat.messages) {
+            if (m.photo) {
+              delete m.photo;
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return; } catch (e2) {}
+            }
+          }
+        }
+      }
+    }
+
+    function saveAndBroadcast(broadcast = true) {
+      persistStateSafely();
+      if (broadcast) {
+        try { if (channel) channel.postMessage(state); } catch (e) {}
+      }
+      renderUI();
+      updateMapMarkers();
+      if (chatOpen) renderChatMessages();
+    }
+
+    if (channel) {
+      channel.onmessage = (e) => {
+        const myRole = currentRole;
+        state = e.data;
+        currentRole = myRole;
+        if (chatOpen) clearUnreadForCurrentRole(false);
+        renderUI();
+        updateMapMarkers();
+        if (chatOpen) renderChatMessages();
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        const myRole = currentRole;
+        state = JSON.parse(e.newValue);
+        currentRole = myRole;
+        if (chatOpen) clearUnreadForCurrentRole(false);
+        renderUI();
+        updateMapMarkers();
+        if (chatOpen) renderChatMessages();
+      }
+    });
+
+    function calcDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2700);
+    }
+
+    function isHolidayAutoActive() {
+      if (!state.settings.holidayAutoSelect) return false;
+      return state.settings.forceHolidayMode || getTodayHolidayInfo().isHoliday;
+    }
+
+    function pickBestAvailableTruckId(problem, isQuickMode = false, excludeId = null) {
+      const cLat = state.customer.lat;
+      const cLng = state.customer.lng;
+      const available = state.trucks.filter(t => t.status !== 'broken' && t.id !== excludeId);
+      const poolAll = available.length ? available : state.trucks;
+      const matches = (!isQuickMode && problem)
+        ? poolAll.filter(t => t.handles.includes(problem))
+        : [];
+      const pool = matches.length ? matches : poolAll;
+      let best = pool[0];
+      let bestDist = Infinity;
+      pool.forEach(t => {
+        const d = calcDistanceKm(t.lat, t.lng, cLat, cLng);
+        if (d < bestDist) { bestDist = d; best = t; }
+      });
+      return best ? best.id : state.trucks[0].id;
+    }
+
+    function initMap() {
+      if (typeof L === 'undefined' || !navigator.onLine) {
+        enableOfflineMap('📴 បើក Offline Map');
+        return;
+      }
+
+      osmMap = L.map('osmMap', { zoomControl: false, tap: true }).setView([11.545, 104.925], 12);
+      osmMap.on('click', (e) => handleMapTap(e.latlng.lat, e.latlng.lng));
+
+      applyTileProvider(0, false);
+      updateMapMarkers();
+      setTimeout(() => {
+        if (osmMap) { osmMap.invalidateSize(); fitAllMarkers(); }
+      }, 200);
+    }
+
+    function handleMapTap(lat, lng) {
+      const fLat = Number(lat.toFixed(6));
+      const fLng = Number(lng.toFixed(6));
+
+      if (mapPickMode === 'customer_relocate') {
+        submitCustomerLocationChange(fLat, fLng);
+        return;
+      }
+      if (mapPickMode === 'garage_place') {
+        tempGarageCoords = { lat: fLat, lng: fLng };
+        document.getElementById('garageCoordsPreview').textContent = `${fLat.toFixed(5)}, ${fLng.toFixed(5)}`;
+        cancelMapPickMode();
+        document.getElementById('garageModal').classList.remove('hidden');
+        showToast('📍 បានជ្រើសរើសទីតាំងការ៉ាសថ្មី!');
+        return;
+      }
+
+      if (currentRole === 'customer' && (!state.customer.active || state.dispatch.status === 'waiting')) {
+        setCustomerLocation(fLat, fLng);
+      }
+    }
+
+    function applyTileProvider(idx, announce = true) {
+      if (!osmMap) { enableOfflineMap(); return; }
+      usingOfflineCanvas = false;
+      document.getElementById('osmMap').classList.remove('hidden');
+      offlineCanvas.classList.add('hidden');
+
+      tileProviderIdx = idx;
+      tileErrorCount = 0;
+      const provider = TILE_PROVIDERS[idx];
+      if (activeTileLayer) osmMap.removeLayer(activeTileLayer);
+
+      const pill = document.getElementById('mapSourcePill');
+      pill.innerHTML = `<span class="dot"></span><span>${provider.label}</span>`;
+      pill.classList.remove('offline');
+
+      activeTileLayer = L.tileLayer(provider.url, provider.options).addTo(osmMap);
+
+      activeTileLayer.on('tileerror', () => {
+        tileErrorCount++;
+        if (tileErrorCount === 5) {
+          if (tileProviderIdx + 1 < TILE_PROVIDERS.length) applyTileProvider(tileProviderIdx + 1, false);
+          else enableOfflineMap('📴 បើក Offline Map');
+        }
+      });
+
+      if (announce) showToast(`ផែនទី: ${provider.label}`);
+      setTimeout(() => osmMap.invalidateSize(), 100);
+    }
+
+    function cycleTileServer() {
+      if (typeof L === 'undefined' || !osmMap) { enableOfflineMap('📴 Offline Map'); return; }
+      if (usingOfflineCanvas) applyTileProvider(0, true);
+      else if (tileProviderIdx + 1 < TILE_PROVIDERS.length) applyTileProvider(tileProviderIdx + 1, true);
+      else enableOfflineMap('📴 Offline Map');
+    }
+
+    function enableOfflineMap(toastMsg) {
+      usingOfflineCanvas = true;
+      document.getElementById('osmMap').classList.add('hidden');
+      offlineCanvas.classList.remove('hidden');
+      const pill = document.getElementById('mapSourcePill');
+      pill.innerHTML = `<span class="dot"></span><span>Offline</span>`;
+      pill.classList.add('offline');
+      resizeOfflineCanvas();
+      drawOfflineMap();
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    function createCustomerDivIcon(isActive, plateText, custName, photoCount) {
+      const cleanPlate = (plateText || '').trim();
+      const cleanName = (custName || '').trim();
+      let tag = cleanPlate || cleanName || (isActive ? 'SOS' : 'ទីតាំងអ្នក');
+      if (photoCount > 0) tag += ` 📸${photoCount}`;
+      return L.divIcon({
+        html: `
+          <div class="pin-stack">
+            <div class="cust-orb">
+              ${isActive ? '<div class="cust-ring"></div>' : ''}
+              <div class="cust-dot">📍</div>
+            </div>
+            <div class="pin-label ${isActive ? 'sos' : ''}">${escapeHtml(tag)}</div>
+          </div>
+        `,
+        className: 'leaflet-div-icon', iconSize: [0, 0], iconAnchor: [0, 0]
+      });
+    }
+
+    function createPendingLocDivIcon() {
+      return L.divIcon({
+        html: `
+          <div class="pin-stack">
+            <div class="cust-orb"><div class="cust-dot pending">📍</div></div>
+            <div class="pin-label pending">ទីតាំងថ្មី (ស្នើប្តូរ)</div>
+          </div>
+        `,
+        className: 'leaflet-div-icon', iconSize: [0, 0], iconAnchor: [0, 0]
+      });
+    }
+
+    function createTruckDivIcon(truck, modeClass, activeStaffName = '') {
+      const brokenTag = truck.status === 'broken' ? ' ⚠️ខូច' : '';
+      const drvTag = activeStaffName ? ` • ${activeStaffName}` : '';
+      return L.divIcon({
+        html: `
+          <div class="pin-stack ${modeClass}">
+            <div class="truck-orb">${truck.icon}</div>
+            <div class="pin-label">${escapeHtml(truck.plate)}${escapeHtml(drvTag)}${brokenTag}</div>
+          </div>
+        `,
+        className: 'leaflet-div-icon', iconSize: [0, 0], iconAnchor: [0, 0]
+      });
+    }
+
+    function createGarageDivIcon(garage, truckCount) {
+      return L.divIcon({
+        html: `
+          <div class="pin-stack">
+            <div class="garage-orb">🏢</div>
+            <div class="pin-label garage">${escapeHtml(garage.name)} (${truckCount})</div>
+          </div>
+        `,
+        className: 'leaflet-div-icon', iconSize: [0, 0], iconAnchor: [0, 0]
+      });
+    }
+
+    function updateMapMarkers() {
+      if (usingOfflineCanvas) { drawOfflineMap(); return; }
+      if (!osmMap) return;
+
+      // 1. Garages
+      const activeGarageIds = new Set(state.garages.map(g => g.id));
+      Object.keys(garageMarkers).forEach(gid => {
+        if (!activeGarageIds.has(gid)) {
+          osmMap.removeLayer(garageMarkers[gid]);
+          delete garageMarkers[gid];
+          delete lastGarageKeys[gid];
+        }
+      });
+
+      state.garages.forEach(g => {
+        const count = state.trucks.filter(t => t.garageId === g.id).length;
+        const gKey = `${g.name}|${count}`;
+        if (!garageMarkers[g.id]) {
+          const m = L.marker([g.lat, g.lng], { icon: createGarageDivIcon(g, count), zIndexOffset: 200 }).addTo(osmMap);
+          m.on('click', (e) => {
+            L.DomEvent.stopPropagation(e);
+            if (currentRole === 'staff') openGarageEditor(g.id);
+            else showToast(`🏢 ${g.name} • ${g.info || ''}`);
+          });
+          garageMarkers[g.id] = m;
+          lastGarageKeys[g.id] = gKey;
+        } else {
+          garageMarkers[g.id].setLatLng([g.lat, g.lng]);
+          if (lastGarageKeys[g.id] !== gKey) {
+            garageMarkers[g.id].setIcon(createGarageDivIcon(g, count));
+            lastGarageKeys[g.id] = gKey;
+          }
+        }
+      });
+
+      // 2. Customer Marker
+      const cPos = [state.customer.lat, state.customer.lng];
+      const pCount = (state.customer.photos || []).length;
+      const custNameLabel = state.customer.customerName || (state.auth.role === 'customer' ? state.auth.name : '');
+      const custKey = `${state.customer.active}|${state.customer.carPlate}|${custNameLabel}|${pCount}`;
+
+      if (!custMarker) {
+        custMarker = L.marker(cPos, {
+          icon: createCustomerDivIcon(state.customer.active, state.customer.carPlate, custNameLabel, pCount),
+          zIndexOffset: 650
+        }).addTo(osmMap);
+        lastCustKey = custKey;
+      } else {
+        custMarker.setLatLng(cPos);
+        if (lastCustKey !== custKey) {
+          custMarker.setIcon(createCustomerDivIcon(state.customer.active, state.customer.carPlate, custNameLabel, pCount));
+          lastCustKey = custKey;
+        }
+      }
+
+      // 3. Pending Location Marker
+      if (state.customer.pendingLocation) {
+        const pPos = [state.customer.pendingLocation.lat, state.customer.pendingLocation.lng];
+        if (!pendingLocMarker) pendingLocMarker = L.marker(pPos, { icon: createPendingLocDivIcon(), zIndexOffset: 680 }).addTo(osmMap);
+        else pendingLocMarker.setLatLng(pPos);
+      } else if (pendingLocMarker) {
+        osmMap.removeLayer(pendingLocMarker);
+        pendingLocMarker = null;
+      }
+
+      // 4. Truck Markers
+      const assignedId = state.dispatch.assignedTruckId;
+      const selectedId = state.dispatch.selectedTruckId;
+      const assignedStaff = assignedId ? getAssignedStaff() : null;
+
+      state.trucks.forEach(truck => {
+        if (currentRole === 'customer' && assignedId && truck.id !== assignedId) {
+          if (truckMarkers[truck.id]) {
+            osmMap.removeLayer(truckMarkers[truck.id]);
+            delete truckMarkers[truck.id];
+            delete lastTruckKeys[truck.id];
+          }
+          return;
+        }
+
+        let modeClass = '';
+        if (truck.status === 'broken') modeClass = 'broken';
+        else if (assignedId === truck.id) modeClass = 'assigned';
+        else if (truck.id === selectedId) modeClass = 'selected';
+
+        const staffTag = (assignedId === truck.id && assignedStaff) ? assignedStaff.name : '';
+        const tPos = [truck.lat, truck.lng];
+        const tKey = `${modeClass}|${truck.plate}|${truck.status}|${staffTag}`;
+
+        if (!truckMarkers[truck.id]) {
+          const m = L.marker(tPos, {
+            icon: createTruckDivIcon(truck, modeClass, staffTag),
+            zIndexOffset: truck.id === assignedId ? 720 : 500
+          }).addTo(osmMap);
+          m.on('click', (e) => {
+            L.DomEvent.stopPropagation(e);
+            if (currentRole === 'staff') selectTruckForDispatch(truck.id, true);
+          });
+          truckMarkers[truck.id] = m;
+          lastTruckKeys[truck.id] = tKey;
+        } else {
+          truckMarkers[truck.id].setLatLng(tPos);
+          if (lastTruckKeys[truck.id] !== tKey) {
+            truckMarkers[truck.id].setIcon(createTruckDivIcon(truck, modeClass, staffTag));
+            truckMarkers[truck.id].setZIndexOffset(truck.id === assignedId ? 720 : 500);
+            lastTruckKeys[truck.id] = tKey;
+          }
+        }
+      });
+
+      // 5. Route Lines
+      if (routeShadow) { osmMap.removeLayer(routeShadow); routeShadow = null; }
+      if (routeLine) { osmMap.removeLayer(routeLine); routeLine = null; }
+      if (pendingRouteLine) { osmMap.removeLayer(pendingRouteLine); pendingRouteLine = null; }
+
+      const assigned = getTruckById(assignedId);
+      const selected = getTruckById(selectedId);
+      const targetTruck = assigned || (state.customer.active ? selected : null);
+
+      if (targetTruck) {
+        const linePts = [[targetTruck.lat, targetTruck.lng], cPos];
+        routeShadow = L.polyline(linePts, { color: '#0f172a', weight: 6, opacity: 0.14, lineCap: 'round' }).addTo(osmMap);
+        routeLine = L.polyline(linePts, {
+          color: assigned ? '#10b981' : '#2563eb',
+          weight: 3.5,
+          opacity: 0.9,
+          dashArray: '8, 8',
+          className: state.dispatch.status === 'enroute' ? 'route-animated' : '',
+          lineCap: 'round'
+        }).addTo(osmMap);
+
+        if (state.customer.pendingLocation) {
+          pendingRouteLine = L.polyline(
+            [cPos, [state.customer.pendingLocation.lat, state.customer.pendingLocation.lng]],
+            { color: '#7c3aed', weight: 3, dashArray: '5, 7', opacity: 0.85 }
+          ).addTo(osmMap);
+        }
+      }
+    }
+
+    function fitAllMarkers() {
+      if (usingOfflineCanvas) {
+        offlineCenter = { lat: state.customer.lat, lng: state.customer.lng };
+        drawOfflineMap();
+        return;
+      }
+      if (!osmMap) return;
+      const pts = [[state.customer.lat, state.customer.lng]];
+      if (state.customer.pendingLocation) pts.push([state.customer.pendingLocation.lat, state.customer.pendingLocation.lng]);
+      const assigned = getTruckById(state.dispatch.assignedTruckId);
+      if (currentRole === 'customer' && assigned) {
+        pts.push([assigned.lat, assigned.lng]);
+      } else {
+        state.trucks.forEach(t => pts.push([t.lat, t.lng]));
+        state.garages.forEach(g => pts.push([g.lat, g.lng]));
+      }
+
+      const bounds = L.latLngBounds(pts);
+      const isDesktop = window.innerWidth >= 900;
+      osmMap.fitBounds(bounds, {
+        paddingTopLeft: isDesktop ? [450, 80] : [40, 145],
+        paddingBottomRight: isDesktop ? [60, 60] : [55, sheetMode === 'collapsed' ? 100 : 320],
+        maxZoom: 15
+      });
+    }
+
+    function focusMapOnPoint(lat, lng) {
+      closeChat();
+      if (sheetMode !== 'collapsed' && window.innerWidth < 900) cycleSheetHeight();
+      if (usingOfflineCanvas) { offlineCenter = { lat, lng }; drawOfflineMap(); }
+      else if (osmMap) osmMap.setView([lat, lng], 16, { animate: true });
+      showToast('📍 បានបង្ហាញទីតាំងលើផែនទី');
+    }
+
+    // --- OFFLINE CANVAS FALLBACK ---
+    function resizeOfflineCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      offlineCanvas.width = Math.max(1, window.innerWidth * dpr);
+      offlineCanvas.height = Math.max(1, window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function latLngToXY(lat, lng) {
+      return {
+        x: window.innerWidth / 2 + (lng - offlineCenter.lng) * offlineScale,
+        y: window.innerHeight / 2 - (lat - offlineCenter.lat) * offlineScale
+      };
+    }
+
+    function xyToLatLng(x, y) {
+      return {
+        lat: offlineCenter.lat - (y - window.innerHeight / 2) / offlineScale,
+        lng: offlineCenter.lng + (x - window.innerWidth / 2) / offlineScale
+      };
+    }
+
+    offlineCanvas.addEventListener('click', (e) => {
+      const pt = xyToLatLng(e.clientX, e.clientY);
+      handleMapTap(pt.lat, pt.lng);
+    });
+
+    function drawOfflinePolyline(coords, color, width, dash = []) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash(dash);
+      coords.forEach((c, idx) => {
+        const p = latLngToXY(c[0], c[1]);
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawOfflineMap() {
+      if (!usingOfflineCanvas) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      ctx.fillStyle = '#f3efe6';
+      ctx.fillRect(0, 0, w, h);
+
+      drawOfflinePolyline([[11.72, 104.98], [11.63, 104.94], [11.56, 104.94], [11.49, 105.03], [11.35, 105.12]], '#bfdbfe', 12);
+      drawOfflinePolyline([[11.72, 104.84], [11.62, 104.91], [11.56, 104.94]], '#bfdbfe', 9);
+      drawOfflinePolyline([[11.55, 104.93], [11.52, 104.98], [11.49, 105.08]], '#fcd34d', 4);
+      drawOfflinePolyline([[11.55, 104.92], [11.48, 104.94], [11.36, 104.91]], '#fcd34d', 4);
+
+      state.garages.forEach(g => {
+        const p = latLngToXY(g.lat, g.lng);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(p.x - 10, p.y - 10, 20, 20);
+        ctx.font = '10px sans-serif';
+        ctx.fillText(g.name, p.x - 20, p.y + 22);
+      });
+
+      const targetTruck = getTruckById(state.dispatch.assignedTruckId) || (state.customer.active ? getTruckById(state.dispatch.selectedTruckId) : null);
+      if (targetTruck) {
+        drawOfflinePolyline([[targetTruck.lat, targetTruck.lng], [state.customer.lat, state.customer.lng]], state.dispatch.assignedTruckId ? '#10b981' : '#2563eb', 3.5, [8, 6]);
+      }
+
+      state.trucks.forEach(t => {
+        const p = latLngToXY(t.lat, t.lng);
+        ctx.fillStyle = t.id === state.dispatch.assignedTruckId ? '#059669' : '#0f172a';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '13px sans-serif';
+        ctx.fillText(t.icon, p.x - 7, p.y + 5);
+      });
+
+      const cp = latLngToXY(state.customer.lat, state.customer.lng);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(cp.x, cp.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+
+    // =========================================================
+    // 7. LIVE CHAT + TELEGRAM AUTO-SYNC (WITH REAL NAMES)
+    // =========================================================
+    const QUICK_REPLIES = {
+      customer: [
+        'ខ្ញុំបានផ្ញើរូបភាពស្ថានភាពហើយបង',
+        'ខ្ញុំចង់ស្នើសុំប្តូរទីតាំងបន្តិច',
+        'ឡានខ្ញុំគាំងកង់ ត្រូវការកង់រុញ',
+        'ជិតដល់ឬនៅបង?'
+      ],
+      staff: [
+        'សួស្តីបង! សូមថតរូបស្ថានភាពឡានផ្ញើមកផង',
+        'Service Crew បានទទួល ហើយខ្ញុំកំពុងចេញដំណើរទៅជួយ!',
+        'សូមបើកភ្លើងសញ្ញាអាសន្នផងបង',
+        'ឡានសេវាដល់ទីតាំងហើយបង!'
+      ]
+    };
+
+    function clearUnreadForCurrentRole(shouldSave = true) {
+      let changed = false;
+      if (currentRole === 'customer' && state.chat.unreadForCustomer > 0) { state.chat.unreadForCustomer = 0; changed = true; }
+      if (currentRole === 'staff' && state.chat.unreadForDriver > 0) { state.chat.unreadForDriver = 0; changed = true; }
+      if (changed && shouldSave) saveAndBroadcast();
+    }
+
+    function openChat() {
+      chatOpen = true;
+      document.getElementById('chatBackdrop').classList.remove('hidden');
+      clearUnreadForCurrentRole(true);
+      renderChatHeaderAndQuickReplies();
+      renderChatMessages();
+    }
+
+    function closeChat() {
+      chatOpen = false;
+      document.getElementById('chatBackdrop').classList.add('hidden');
+    }
+
+    function renderChatHeaderAndQuickReplies() {
+      const assigned = getTruckById(state.dispatch.assignedTruckId);
+      const assignedStaff = assigned ? getAssignedStaff() : null;
+
+      if (currentRole === 'customer') {
+        document.getElementById('chatAvatar').textContent = assigned ? assigned.icon : '🚛';
+        document.getElementById('chatTitle').textContent = assignedStaff
+          ? `${assignedStaff.name} • ${assigned.plate}`
+          : 'Service Crew សេវាកម្ម';
+        document.getElementById('chatSubtitle').textContent = assignedStaff
+          ? `បុគ្គលិកបើកឡាន & ទាក់ទង • ${assignedStaff.phone || '២៤ម៉ោង'}`
+          : 'ឆាតផ្ទាល់ ២៤ម៉ោង';
+      } else {
+        document.getElementById('chatAvatar').textContent = '👤';
+        const cName = (state.customer.customerName || '').trim() || rememberedProfiles.lastCustomer.name || 'អតិថិជន';
+        const cid = (state.customer.carPlate || '').trim() || (state.customer.phone || '').trim();
+        document.getElementById('chatTitle').textContent = cid ? `${cName} (${cid})` : cName;
+        document.getElementById('chatSubtitle').textContent = state.customer.problem;
+      }
+
+      const tgUser = (state.settings.tgUsername || 'ServiceCrewKH').replace(/^@/, '');
+      document.getElementById('tgDirectLink').href = `https://t.me/${encodeURIComponent(tgUser)}`;
+      const hasBot = Boolean((state.settings.tgBotToken || '').trim() && (state.settings.tgChatId || '').trim());
+      document.getElementById('tgStatusText').textContent = state.settings.tgAutoForward
+        ? (hasBot ? '✈️ Auto-Sync Telegram: Active (Live Bot)' : '✈️ Auto-Telegram: ON (ដាក់ Bot Token ក្នុង ⚙️)')
+        : '✈️ Auto-Telegram: OFF';
+
+      const list = QUICK_REPLIES[currentRole] || [];
+      document.getElementById('chatQuickReplies').innerHTML = list
+        .map((txt) => `<button type="button" class="q-chip" onclick="pushChatAndTelegram(currentRole, '${escapeHtml(txt)}')">${escapeHtml(txt)}</button>`)
+        .join('');
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chatMessages');
+      const msgs = state.chat.messages || [];
+
+      box.innerHTML = msgs.map((m, idx) => {
+        if (m.sender === 'system') {
+          return `<div class="bubble-wrap sys"><div class="bubble">${escapeHtml(m.text)}</div></div>`;
+        }
+        const isMine = m.sender === currentRole;
+        const senderName = m.senderName || (m.sender === 'customer' ? '👤 អតិថិជន' : '👷 បុគ្គលិក');
+        const locHtml = m.location
+          ? `<div class="chat-loc" onclick="focusMapOnPoint(${m.location.lat}, ${m.location.lng})">
+               <span>📍 ${m.location.lat.toFixed(5)}, ${m.location.lng.toFixed(5)}</span>
+               <span>មើល ↗</span>
+             </div>`
+          : '';
+        const photoHtml = m.photo
+          ? `<img class="chat-img" src="${m.photo}" alt="photo" onclick="openChatPhotoByIdx(${idx})" />`
+          : '';
+        const tgTag = m.tgStatus ? `<div class="tg-delivery-tag">${escapeHtml(m.tgStatus)}</div>` : '';
+
+        return `
+          <div class="bubble-wrap ${isMine ? 'mine' : 'theirs'}">
+            <div class="sender-tag">${escapeHtml(senderName)} • ${escapeHtml(m.time || '')}</div>
+            <div class="bubble">
+              ${escapeHtml(m.text || '')}
+              ${photoHtml}
+              ${locHtml}
+            </div>
+            ${tgTag}
+          </div>
+        `;
+      }).join('');
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openChatPhotoByIdx(idx) {
+      const m = (state.chat.messages || [])[idx];
+      if (m && m.photo) openLightbox(m.photo);
+    }
+
+    function openRequestPhotoByIdx(idx) {
+      const src = (state.customer.photos || [])[idx];
+      if (src) openLightbox(src);
+    }
+
+    function getCurrentSenderDisplayName(role) {
+      if (role === 'customer') {
+        const n = (state.customer.customerName || (state.auth.role === 'customer' ? state.auth.name : '') || rememberedProfiles.lastCustomer.name || '').trim();
+        return n ? `👤 ${n}` : '👤 អតិថិជន';
+      }
+      const activeSt = state.dispatch.assignedStaffId ? getAssignedStaff() : null;
+      const loggedStaffName = (state.auth.role === 'staff' ? state.auth.name : '') || rememberedProfiles.lastStaff.name || '';
+      const n = (activeSt ? activeSt.name : '') || loggedStaffName || 'បុគ្គលិក';
+      return `👷 ${n}`;
+    }
+
+    async function pushChatAndTelegram(senderRole, text, locationObj = null, photoDataUrl = null) {
+      const clean = (text || '').trim();
+      if (!clean && !locationObj && !photoDataUrl) return;
+
+      const msgId = 'm-' + Date.now() + '-' + Math.random().toString(16).slice(2, 6);
+      const tgAutoOn = Boolean(state.settings.tgAutoForward);
+      const senderDisplay = getCurrentSenderDisplayName(senderRole);
+
+      const msgObj = {
+        id: msgId,
+        sender: senderRole,
+        senderName: senderDisplay,
+        text: clean,
+        location: locationObj,
+        photo: photoDataUrl,
+        tgStatus: (senderRole === 'customer' && tgAutoOn) ? '✈️ កំពុងផ្ញើទៅ Telegram...' : '',
+        time: getTimeStr()
+      };
+
+      state.chat.messages.push(msgObj);
+      if (senderRole === 'customer') state.chat.unreadForDriver += 1;
+      else state.chat.unreadForCustomer += 1;
+      saveAndBroadcast();
+
+      if (senderRole === 'customer' && tgAutoOn) {
+        const locLine = locationObj ? `\n📍 https://maps.google.com/?q=${locationObj.lat},${locationObj.lng}` : '';
+        const tgText = `💬 [Service Crew សេវាកម្ម]\n${senderDisplay} (${state.customer.phone || state.auth.contact || 'Guest'})\n📝 ${clean}${locLine}`;
+        const res = await sendToTelegramAuto(tgText, photoDataUrl);
+        const found = state.chat.messages.find(m => m.id === msgId);
+        if (found) {
+          found.tgStatus = res.sent ? '✈️ បានផ្ញើទៅ Telegram រួចរាល់' : '✈️ ត្រៀមផ្ញើទៅ Telegram (បើកក្នុង ⚙️)';
+          saveAndBroadcast();
+        }
+      }
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const txt = input.value.trim();
+      if (!txt) return;
+      input.value = '';
+      pushChatAndTelegram(currentRole, txt);
+    }
+
+    function sendLocationInChat() {
+      if (currentRole === 'customer') {
+        pushChatAndTelegram('customer', 'ទីតាំង GPS បច្ចុប្បន្នរបស់ខ្ញុំ', { lat: state.customer.lat, lng: state.customer.lng });
+      } else {
+        const truck = getActiveOrSelectedTruck();
+        pushChatAndTelegram('staff', `ទីតាំងឡានសេវា (${truck.plate})`, { lat: truck.lat, lng: truck.lng });
+      }
+    }
+
+    // =========================================================
+    // 8. CUSTOMER ACTIONS + MID-TRIP LOCATION CHANGE
+    // =========================================================
+    function toggleOptionalDetails() {
+      detailsExpanded = !detailsExpanded;
+      document.getElementById('optionalDetailsDrawer').classList.toggle('hidden', !detailsExpanded);
+      const btn = document.getElementById('btnToggleDetails');
+      btn.classList.toggle('active', detailsExpanded);
+      btn.innerHTML = detailsExpanded ? `<span>📝</span><span>បិទព័ត៌មាន ▴</span>` : `<span>📝</span><span>បំពេញព័ត៌មាន ▾</span>`;
+    }
+
+    function cycleSheetHeight() {
+      const sheet = document.getElementById('bottomSheet');
+      const btn = document.getElementById('sheetToggleBtn');
+      if (sheetMode === 'mid') {
+        sheetMode = 'collapsed';
+        sheet.classList.add('collapsed');
+        btn.textContent = 'បើក';
+      } else {
+        sheetMode = 'mid';
+        sheet.classList.remove('collapsed');
+        btn.textContent = 'ផែនទី';
+      }
+      setTimeout(fitAllMarkers, 280);
+    }
+
+    function selectService(type) {
+      state.customer.service = type;
+      saveAndBroadcast();
+    }
+
+    function pickIssue(btnEl, problemText) {
+      document.querySelectorAll('#issueChips .prob-pill').forEach(c => c.classList.remove('active'));
+      btnEl.classList.add('active');
+      state.customer.problem = problemText;
+      state.customer.service = (problemText === 'ក្រឡាប់ប៉ាស់ជើងឡើងលើ' || problemText.includes('ស្ទូច')) ? 'crane' : 'tow';
+      const bestT = pickBestAvailableTruckId(problemText, false);
+      state.dispatch.selectedTruckId = bestT;
+      const trk = getTruckById(bestT);
+      if (trk && trk.defaultStaffId) state.dispatch.selectedStaffId = trk.defaultStaffId;
+      saveAndBroadcast();
+    }
+
+    function setCustomerLocation(lat, lng) {
+      state.customer.lat = Number(lat.toFixed(6));
+      state.customer.lng = Number(lng.toFixed(6));
+      saveAndBroadcast();
+      showToast('📍 បានកំណត់ទីតាំងថ្មី');
+    }
+
+    function locateCustomerGPS() {
+      if (!navigator.geolocation) return showToast('⚠️ មិនគាំទ្រ GPS');
+      showToast('🛰️ កំពុងចាប់ GPS...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          if (mapPickMode === 'customer_relocate') submitCustomerLocationChange(lat, lng);
+          else setCustomerLocation(lat, lng);
+          if (!usingOfflineCanvas && osmMap) osmMap.setView([lat, lng], 15, { animate: true });
+          else { offlineCenter = { lat, lng }; drawOfflineMap(); }
+        },
+        () => showToast('⚠️ ចុចលើផែនទីដើម្បីដាក់ទីតាំង'),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function triggerHolidayAutoDispatchIfEnabled() {
+      if (autoDispatchTimer) { clearTimeout(autoDispatchTimer); autoDispatchTimer = null; }
+      if (!isHolidayAutoActive()) return;
+
+      const bestId = pickBestAvailableTruckId(state.customer.problem, state.customer.quickMode);
+      const bestTruck = getTruckById(bestId);
+      const autoStaffId = (bestTruck && bestTruck.defaultStaffId) ? bestTruck.defaultStaffId : (state.staffRoster[0] ? state.staffRoster[0].id : null);
+      state.dispatch.selectedTruckId = bestId;
+      state.dispatch.selectedStaffId = autoStaffId;
+      saveAndBroadcast();
+
+      autoDispatchTimer = setTimeout(() => {
+        if (!state.customer.active || state.dispatch.assignedTruckId) return;
+        const truck = getTruckById(bestId);
+        const st = getStaffById(autoStaffId) || state.staffRoster[0];
+        if (!truck) return;
+        state.chat.messages.push({
+          id: 'sys-hol-' + Date.now(),
+          sender: 'system',
+          text: `🎉 Auto Select (ថ្ងៃបុណ្យ/ឈប់សម្រាក): ប្រព័ន្ធបានជ្រើសរើសឡាន ${truck.plate} • បុគ្គលិក ${st ? st.name : ''} ដោយស្វ័យប្រវត្តិ!`,
+          time: getTimeStr()
+        });
+        dispatchTruckById(bestId, autoStaffId, true);
+      }, 2400);
+    }
+
+    function initiateSOS(quickMode) {
+      state.customer.quickMode = quickMode;
+      state.customer.customerName = (state.auth.role === 'customer' && state.auth.name) ? state.auth.name : (rememberedProfiles.lastCustomer.name || '');
+      state.customer.carModel = document.getElementById('custCarModel').value.trim();
+      state.customer.carPlate = document.getElementById('custPlate').value.trim();
+      state.customer.phone = document.getElementById('custPhone').value.trim() || (state.auth.method === 'phone' ? state.auth.contact : '') || rememberedProfiles.lastCustomer.phone || '';
+      state.customer.note = document.getElementById('custNote').value.trim();
+      state.customer.pendingLocation = null;
+
+      if (quickMode) {
+        state.customer.problem = 'សំណើបន្ទាន់ (មិនបានបំពេញព័ត៌មាន)';
+      } else if (!state.customer.problem || state.customer.problem.includes('មិនបានបំពេញព័ត៌មាន')) {
+        const activeChip = document.querySelector('#issueChips .prob-pill.active');
+        state.customer.problem = activeChip ? activeChip.dataset.issue : 'ត្រូវការជំនួយបន្ទាន់';
+      }
+
+      state.customer.active = true;
+      stopTruckSimulation();
+      state.dispatch.assignedTruckId = null;
+      state.dispatch.assignedStaffId = null;
+      state.dispatch.status = 'waiting';
+
+      const bestTruckId = pickBestAvailableTruckId(state.customer.problem, quickMode);
+      const bestTruck = getTruckById(bestTruckId);
+      state.dispatch.selectedTruckId = bestTruckId;
+      state.dispatch.selectedStaffId = (bestTruck && bestTruck.defaultStaffId) ? bestTruck.defaultStaffId : (state.staffRoster[0] ? state.staffRoster[0].id : null);
+      document.getElementById('waitEditBox').classList.add('hidden');
+
+      const photoCount = (state.customer.photos || []).length;
+      const custNameTxt = state.customer.customerName ? ` (${state.customer.customerName})` : '';
+      const summaryLine = `${quickMode ? '⚡ សំណើបន្ទាន់' : '🆘 សំណើសេវា'}${custNameTxt}: ${state.customer.problem}${state.customer.carPlate ? ' [' + state.customer.carPlate + ']' : ''}${photoCount ? ' • រូបភាព ' + photoCount : ''}`;
+      state.chat.messages.push({ id: 'sys-sos-' + Date.now(), sender: 'system', text: summaryLine, time: getTimeStr() });
+      if (photoCount > 0) {
+        state.chat.messages.push({
+          id: 'm-sph-' + Date.now(),
+          sender: 'customer',
+          senderName: getCurrentSenderDisplayName('customer'),
+          text: `📸 រូបភាពស្ថានភាព (${photoCount} សន្លឹក)`,
+          photo: state.customer.photos[0],
+          time: getTimeStr()
+        });
+      }
+      state.chat.unreadForDriver += 1;
+
+      const tgMsg = `🆘 [Service Crew សេវាកម្ម]\n👤 អតិថិជន: ${state.customer.customerName || 'Guest'}\n${summaryLine}\n🚗 ${state.customer.carModel || 'មិនបានបញ្ជាក់'}\n📞 ${state.customer.phone || 'គ្មានលេខ'}\n📍 https://maps.google.com/?q=${state.customer.lat},${state.customer.lng}`;
+      sendToTelegramAuto(tgMsg, photoCount > 0 ? state.customer.photos[0] : null);
+
+      saveAndBroadcast();
+      fitAllMarkers();
+      showToast(isHolidayAutoActive() ? '🎉 ថ្ងៃបុណ្យ • កំពុងរើសឡានស្វ័យប្រវត្តិ...' : '⏳ បានផ្ញើសំណើ! កំពុងរង់ចាំឡានទទួល');
+      triggerHolidayAutoDispatchIfEnabled();
+    }
+
+    function sendQuickSOSRequest() { initiateSOS(true); }
+    function sendDetailedSOSRequest() { initiateSOS(false); }
+
+    function startCustomerLocationChangePick() {
+      mapPickMode = 'customer_relocate';
+      document.getElementById('mapPickBanner').classList.remove('hidden');
+      document.getElementById('mapPickText').textContent = '👆 ចុចលើផែនទី ឬ 🎯 GPS ដើម្បីរើសទីតាំងថ្មី';
+      if (sheetMode !== 'collapsed' && window.innerWidth < 900) cycleSheetHeight();
+      showToast('📍 ចុចលើផែនទីដើម្បីស្នើសុំប្តូរទីតាំងថ្មី');
+    }
+
+    function cancelMapPickMode() {
+      mapPickMode = null;
+      document.getElementById('mapPickBanner').classList.add('hidden');
+    }
+
+    function submitCustomerLocationChange(newLat, newLng) {
+      cancelMapPickMode();
+      state.customer.pendingLocation = { lat: newLat, lng: newLng };
+      state.chat.messages.push({
+        id: 'sys-locreq-' + Date.now(),
+        sender: 'system',
+        text: `📍 អតិថិជនស្នើសុំប្តូរទីតាំងថ្មី (${newLat.toFixed(5)}, ${newLng.toFixed(5)}) — កំពុងរង់ចាំបុគ្គលិកយល់ព្រម`,
+        time: getTimeStr()
+      });
+      state.chat.unreadForDriver += 1;
+
+      sendToTelegramAuto(`📍 [ស្នើសុំប្តូរទីតាំងថ្មី]\n👤 ${state.customer.customerName || 'អតិថិជន'} ស្នើប្តូរទីតាំងទៅ:\nhttps://maps.google.com/?q=${newLat},${newLng}`);
+
+      if (sheetMode === 'collapsed' && window.innerWidth < 900) cycleSheetHeight();
+      saveAndBroadcast();
+      fitAllMarkers();
+      showToast('📍 បានផ្ញើសំណើប្តូរទីតាំងទៅបុគ្គលិកហើយ!');
+    }
+
+    function cancelPendingLocationChange() {
+      state.customer.pendingLocation = null;
+      saveAndBroadcast();
+      showToast('បានបោះបង់សំណើប្តូរទីតាំង');
+    }
+
+    function respondLocationChange(approved) {
+      if (!state.customer.pendingLocation) return;
+      if (approved) {
+        state.customer.lat = state.customer.pendingLocation.lat;
+        state.customer.lng = state.customer.pendingLocation.lng;
+        state.customer.pendingLocation = null;
+        state.chat.messages.push({
+          id: 'sys-locok-' + Date.now(),
+          sender: 'system',
+          text: '✅ បុគ្គលិកបានយល់ព្រមប្តូរទីតាំងថ្មី! ឡានសេវាកំពុងប្តូរផ្លូវទៅរកទីតាំងថ្មីរបស់អ្នក។',
+          time: getTimeStr()
+        });
+        state.chat.unreadForCustomer += 1;
+        if (state.dispatch.status === 'arrived' && state.dispatch.assignedTruckId) {
+          dispatchTruckById(state.dispatch.assignedTruckId, state.dispatch.assignedStaffId, false);
+        }
+        showToast('✅ បានយល់ព្រមប្តូរទីតាំងថ្មី!');
+      } else {
+        state.customer.pendingLocation = null;
+        state.chat.messages.push({
+          id: 'sys-locno-' + Date.now(),
+          sender: 'system',
+          text: '✖ សំណើប្តូរទីតាំងមិនត្រូវបានយល់ព្រមទេ សូមឆាតពិភាក្សាជាមួយបុគ្គលិក។',
+          time: getTimeStr()
+        });
+        state.chat.unreadForCustomer += 1;
+        showToast('បានបដិសេធសំណើប្តូរទីតាំង');
+      }
+      saveAndBroadcast();
+      fitAllMarkers();
+    }
+
+    function toggleWaitEditBox() {
+      const box = document.getElementById('waitEditBox');
+      const opening = box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      if (opening) {
+        document.getElementById('editCarModel').value = state.customer.carModel || '';
+        document.getElementById('editPlate').value = state.customer.carPlate || '';
+        document.getElementById('editPhone').value = state.customer.phone || '';
+        document.getElementById('editNote').value = state.customer.note || '';
+      }
+    }
+
+    function saveOptionalInfoWhileWaiting() {
+      state.customer.carModel = document.getElementById('editCarModel').value.trim();
+      state.customer.carPlate = document.getElementById('editPlate').value.trim();
+      state.customer.phone = document.getElementById('editPhone').value.trim();
+      state.customer.note = document.getElementById('editNote').value.trim();
+      document.getElementById('waitEditBox').classList.add('hidden');
+      syncInputsFromState();
+      state.chat.messages.push({
+        id: 'sys-upd-' + Date.now(),
+        sender: 'system',
+        text: `✏️ អតិថិជនបានបន្ថែមព័ត៌មាន: ${[state.customer.carModel, state.customer.carPlate, state.customer.phone].filter(Boolean).join(' • ') || 'បានអាប់ដេត'}`,
+        time: getTimeStr()
+      });
+      state.chat.unreadForDriver += 1;
+      saveAndBroadcast();
+      showToast('💾 បានរក្សាទុកព័ត៌មាន');
+    }
+
+    function cancelRequest() {
+      if (autoDispatchTimer) { clearTimeout(autoDispatchTimer); autoDispatchTimer = null; }
+      stopTruckSimulation();
+      stopRealDriverGPS();
+      state.customer.active = false;
+      state.customer.quickMode = false;
+      state.customer.pendingLocation = null;
+      state.dispatch.assignedTruckId = null;
+      state.dispatch.assignedStaffId = null;
+      state.dispatch.status = 'idle';
+      state.trucks.forEach(t => {
+        t.speedKmh = 0;
+        if (t.status === 'busy') t.status = 'available';
+      });
+      document.getElementById('waitEditBox').classList.add('hidden');
+      saveAndBroadcast();
+      fitAllMarkers();
+      showToast('បានបោះបង់សំណើ');
+    }
+
+    function sendSMSFallback() {
+      const osmLink = `https://www.openstreetmap.org/?mlat=${state.customer.lat}&mlon=${state.customer.lng}#map=16/${state.customer.lat}/${state.customer.lng}`;
+      window.location.href = `sms:?body=${encodeURIComponent(`SOS Service Crew! GPS: ${state.customer.lat},${state.customer.lng} ${osmLink}`)}`;
+    }
+
+    function openExternalNav() {
+      const truck = getActiveOrSelectedTruck();
+      window.open(`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${truck.lat}%2C${truck.lng}%3B${state.customer.lat}%2C${state.customer.lng}`, '_blank');
+    }
+
+    // =========================================================
+    // 9. STAFF DISPATCH (TRUCK + CHOSEN STAFF DRIVER) & REPLACEMENT
+    // =========================================================
+    function setStaffTab(tab) {
+      staffSubTab = tab;
+      document.getElementById('sTabDispatch').classList.toggle('active', tab === 'dispatch');
+      document.getElementById('sTabGarages').classList.toggle('active', tab === 'garages');
+      document.getElementById('sTabSettings').classList.toggle('active', tab === 'settings');
+
+      document.getElementById('staffDispatchView').classList.toggle('hidden', tab !== 'dispatch');
+      document.getElementById('staffGaragesView').classList.toggle('hidden', tab !== 'garages');
+      document.getElementById('staffSettingsView').classList.toggle('hidden', tab !== 'settings');
+      renderUI();
+    }
+
+    function selectTruckForDispatch(truckId, fromMap = false) {
+      const truck = getTruckById(truckId);
+      if (!truck) return;
+      if (truck.status === 'broken') {
+        if (confirm(`ឡាន ${truck.plate} កំពុងជាប់ស្ថានភាព "ខូច/ជួសជុល"។ តើចង់បើកឱ្យដំណើរការវិញទេ?`)) {
+          truck.status = 'available';
+        } else {
+          return;
+        }
+      }
+      state.dispatch.selectedTruckId = truckId;
+      // Suggest that truck's default staff if none explicitly selected yet
+      if (!state.dispatch.selectedStaffId && truck.defaultStaffId) {
+        state.dispatch.selectedStaffId = truck.defaultStaffId;
+      }
+      saveAndBroadcast();
+      if (fromMap) showToast(`${truck.icon} បានរើសឡាន ${truck.plate}`);
+    }
+
+    function dispatchSelectedTruck() {
+      dispatchTruckById(state.dispatch.selectedTruckId, state.dispatch.selectedStaffId, false);
+    }
+
+    function dispatchTruckById(truckId, staffId, isAutoHoliday = false) {
+      if (!state.customer.active) return;
+      const truck = getTruckById(truckId);
+      if (!truck) return;
+      if (truck.status === 'broken') return showToast('⚠️ ឡាននេះកំពុងខូច សូមរើសឡានផ្សេង');
+
+      const staff = getStaffById(staffId) || getStaffById(truck.defaultStaffId) || state.staffRoster[0] || { id: 'st0', name: 'បុគ្គលិក', phone: '' };
+
+      if (autoDispatchTimer) { clearTimeout(autoDispatchTimer); autoDispatchTimer = null; }
+      stopTruckSimulation();
+      stopRealDriverGPS();
+
+      state.trucks.forEach(t => {
+        t.speedKmh = 0;
+        if (t.status === 'busy') t.status = 'available';
+      });
+
+      truck.status = 'busy';
+      truck.speedKmh = 46;
+      state.dispatch.selectedTruckId = truck.id;
+      state.dispatch.assignedTruckId = truck.id;
+      state.dispatch.selectedStaffId = staff.id;
+      state.dispatch.assignedStaffId = staff.id;
+      state.dispatch.status = 'enroute';
+
+      const prefix = isAutoHoliday ? '🎉 Auto-Dispatch (ថ្ងៃឈប់សម្រាក)' : '✅ ក្រុមហ៊ុនបានទទួល';
+      state.chat.messages.push({
+        id: 'sys-disp-' + Date.now(),
+        sender: 'system',
+        text: `${prefix}! ឡាន ${truck.name} [${truck.plate}] • បុគ្គលិកបើកឡាន & ទាក់ទង: ${staff.name} (${staff.phone || '-'})`,
+        time: getTimeStr()
+      });
+      state.chat.unreadForCustomer += 1;
+
+      sendToTelegramAuto(
+        `🚚 [Service Crew Dispatch]\n${prefix}\nឡាន: ${truck.name} (${truck.plate})\n👷 បុគ្គលិកបើកឡាន: ${staff.name} (${staff.phone || '-'})\n👤 អតិថិជន: ${state.customer.customerName || 'Guest'} (${state.customer.phone || '-'})`
+      );
+
+      saveAndBroadcast();
+      fitAllMarkers();
+      showToast(`🚚 បញ្ជូន ${truck.plate} • បុគ្គលិក ${staff.name}`);
+
+      let tick = 0;
+      simTimer = setInterval(() => {
+        const activeTruck = getTruckById(state.dispatch.assignedTruckId);
+        if (!activeTruck || !state.customer.active) { stopTruckSimulation(); return; }
+        tick++;
+        const dLat = state.customer.lat - activeTruck.lat;
+        const dLng = state.customer.lng - activeTruck.lng;
+        const dist = calcDistanceKm(activeTruck.lat, activeTruck.lng, state.customer.lat, state.customer.lng);
+
+        if (dist < 0.06) {
+          activeTruck.lat = state.customer.lat;
+          activeTruck.lng = state.customer.lng;
+          activeTruck.speedKmh = 0;
+          state.dispatch.status = 'arrived';
+          const stNow = getAssignedStaff();
+          state.chat.messages.push({
+            id: 'sys-arr-' + Date.now(),
+            sender: 'system',
+            text: `🎉 ឡាន [${activeTruck.plate}] (បុគ្គលិក ${stNow.name}) បានមកដល់ទីតាំងអតិថិជនហើយ!`,
+            time: getTimeStr()
+          });
+          state.chat.unreadForCustomer += 1;
+          stopTruckSimulation();
+          saveAndBroadcast();
+          showToast(`🎉 ឡាន ${activeTruck.plate} បានមកដល់ហើយ!`);
+          return;
+        }
+
+        activeTruck.lat = Number((activeTruck.lat + dLat * 0.018).toFixed(6));
+        activeTruck.lng = Number((activeTruck.lng + dLng * 0.018).toFixed(6));
+        if (tick % 8 === 0) activeTruck.speedKmh = Math.round(38 + Math.random() * 14);
+        saveAndBroadcast(tick % 5 === 0);
+      }, 120);
+    }
+
+    // MID-TRIP REPLACEMENT (TRUCK AND/OR STAFF DRIVER)
+    function openReplaceTruckModal() {
+      const currentTruckId = state.dispatch.assignedTruckId;
+      const currentStaffId = state.dispatch.assignedStaffId;
+
+      // Populate Replacement Staff Select
+      const staffSel = document.getElementById('replaceStaffSelect');
+      staffSel.innerHTML = (state.staffRoster || []).map(s =>
+        `<option value="${s.id}" ${s.id === currentStaffId ? 'selected' : ''}>👷 ${escapeHtml(s.name)} (${escapeHtml(s.phone || '-')})</option>`
+      ).join('');
+
+      const box = document.getElementById('replaceTruckList');
+      box.innerHTML = state.trucks.map(t => {
+        const dist = calcDistanceKm(t.lat, t.lng, state.customer.lat, state.customer.lng);
+        const g = getGarageById(t.garageId);
+        const isCurrent = t.id === currentTruckId;
+        const isBroken = t.status === 'broken';
+        return `
+          <div class="truck-row-card ${isCurrent ? 'assigned' : (isBroken ? 'broken' : '')}" onclick="${isBroken ? `showToast('ឡាននេះកំពុងខូច')` : `confirmReplaceTruck('${t.id}')`}">
+            <div class="truck-left">
+              <div class="truck-avatar">${t.icon}</div>
+              <div style="min-width:0;">
+                <div class="truck-title">${escapeHtml(t.name)}</div>
+                <div class="truck-sub">${g ? escapeHtml(g.name) : ''} ${isCurrent ? '• ឡានបច្ចុប្បន្ន' : ''}</div>
+              </div>
+            </div>
+            <div class="truck-right">
+              <span class="plate-tag">${escapeHtml(t.plate)}</span>
+              <span class="fit-pill ${isBroken ? 'warn' : ''}">${isBroken ? '⚠️ ខូច' : (isCurrent ? 'ប្តូរតែតៃកុង' : dist.toFixed(1) + ' km • ជ្រើសរើស')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('replaceModal').classList.remove('hidden');
+    }
+
+    function confirmReplaceTruck(newTruckId) {
+      const oldTruck = getTruckById(state.dispatch.assignedTruckId);
+      const newTruck = getTruckById(newTruckId);
+      if (!newTruck) return;
+
+      const newStaffId = document.getElementById('replaceStaffSelect').value;
+      const newStaff = getStaffById(newStaffId) || state.staffRoster[0];
+      const reason = document.getElementById('replaceReasonSelect').value;
+      closeModal('replaceModal');
+
+      const sameTruck = oldTruck && oldTruck.id === newTruck.id;
+      if (oldTruck && !sameTruck) {
+        oldTruck.speedKmh = 0;
+        oldTruck.status = (reason === 'broken') ? 'broken' : 'available';
+      }
+
+      let reasonTxt = '';
+      if (sameTruck) {
+        reasonTxt = `👷 ក្រុមហ៊ុនបានប្តូរបុគ្គលិកទទួលខុសត្រូវលើឡាន [${newTruck.plate}] ទៅ ${newStaff.name} (${newStaff.phone || '-'})`;
+      } else if (reason === 'broken') {
+        reasonTxt = `⚠️ ឡានមុន [${oldTruck ? oldTruck.plate : ''}] មានបញ្ហាបច្ចេកទេសតាមផ្លូវ! ក្រុមហ៊ុនបានប្តូរឡានថ្មី [${newTruck.plate}] បើកដោយ ${newStaff.name} (${newStaff.phone || '-'}) ចេញទៅជួយជំនួសភ្លាមៗ។`;
+      } else {
+        reasonTxt = `🔁 ក្រុមហ៊ុនបានប្តូរឡានជំនួសទៅ [${newTruck.plate}] បើកដោយ ${newStaff.name} (${newStaff.phone || '-'})។`;
+      }
+
+      state.chat.messages.push({
+        id: 'sys-rep-' + Date.now(),
+        sender: 'system',
+        text: reasonTxt,
+        time: getTimeStr()
+      });
+      state.chat.unreadForCustomer += 1;
+
+      sendToTelegramAuto(`🔁 [ប្តូរឡាន/បុគ្គលិកជំនួស]\n${reasonTxt}`);
+      dispatchTruckById(newTruckId, newStaff.id, false);
+      showToast(`🔁 បានប្តូរទៅ ${newTruck.plate} • ${newStaff.name}`);
+    }
+
+    function stopTruckSimulation() {
+      if (simTimer) { clearInterval(simTimer); simTimer = null; }
+    }
+
+    function stopRealDriverGPS() {
+      if (driverWatchId !== null) {
+        navigator.geolocation.clearWatch(driverWatchId);
+        driverWatchId = null;
+        const btn = document.getElementById('btnRealGPS');
+        if (btn) btn.textContent = '📡 GPS ពិត';
+      }
+    }
+
+    function toggleRealDriverGPS() {
+      const btn = document.getElementById('btnRealGPS');
+      if (driverWatchId !== null) { stopRealDriverGPS(); showToast('បានបិទ Real GPS'); return; }
+      const truck = getTruckById(state.dispatch.assignedTruckId);
+      if (!truck || !navigator.geolocation) return;
+
+      stopTruckSimulation();
+      state.dispatch.status = 'enroute';
+      btn.textContent = '⏹️ បញ្ឈប់';
+      driverWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const activeTruck = getTruckById(state.dispatch.assignedTruckId);
+          if (!activeTruck) return;
+          activeTruck.lat = Number(pos.coords.latitude.toFixed(6));
+          activeTruck.lng = Number(pos.coords.longitude.toFixed(6));
+          activeTruck.speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 35;
+          saveAndBroadcast();
+        },
+        () => showToast('⚠️ មិនអាចចាប់ GPS បាន'),
+        { enableHighAccuracy: true }
+      );
+    }
+
+    // =========================================================
+    // 10. GARAGE / SERVICE LOCATION MANAGEMENT
+    // =========================================================
+    function openGarageEditor(garageId) {
+      const g = garageId ? getGarageById(garageId) : null;
+      document.getElementById('garageModalTitle').textContent = g ? '🏢 កែសម្រួលទីតាំង/ការ៉ាស' : '➕ បន្ថែមទីតាំង/ការ៉ាសថ្មី';
+      document.getElementById('garageEditId').value = g ? g.id : '';
+      document.getElementById('garageNameInput').value = g ? g.name : '';
+      document.getElementById('garagePhoneInput').value = g ? (g.phone || '') : '';
+      document.getElementById('garageInfoInput').value = g ? (g.info || '') : '';
+      document.getElementById('btnDeleteGarage').classList.toggle('hidden', !g || state.garages.length <= 1);
+
+      tempGarageCoords = g ? { lat: g.lat, lng: g.lng } : { lat: 11.5564, lng: 104.9282 };
+      document.getElementById('garageCoordsPreview').textContent = `${tempGarageCoords.lat.toFixed(5)}, ${tempGarageCoords.lng.toFixed(5)}`;
+
+      const chkBox = document.getElementById('garageTruckCheckboxes');
+      chkBox.innerHTML = state.trucks.map(t => {
+        const checked = g ? (t.garageId === g.id) : false;
+        const defSt = getStaffById(t.defaultStaffId);
+        return `
+          <label class="check-truck-item">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span>${t.icon}</span>
+              <div>
+                <strong>${escapeHtml(t.name)}</strong>
+                <div style="font-size:10.5px; color:var(--ink-secondary);">${escapeHtml(t.plate)}${defSt ? ' • ' + escapeHtml(defSt.name) : ''}</div>
+              </div>
+            </div>
+            <input type="checkbox" class="garage-truck-chk" value="${t.id}" ${checked ? 'checked' : ''} />
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('garageModal').classList.remove('hidden');
+    }
+
+    function startGarageMapPick() {
+      closeModal('garageModal');
+      mapPickMode = 'garage_place';
+      document.getElementById('mapPickBanner').classList.remove('hidden');
+      document.getElementById('mapPickText').textContent = '👆 ចុចលើផែនទីត្រង់ទីតាំងការ៉ាស / ក្រុមហ៊ុន';
+      if (sheetMode !== 'collapsed' && window.innerWidth < 900) cycleSheetHeight();
+      showToast('📍 ចុចលើផែនទីដើម្បីដាក់ទីតាំងការ៉ាស');
+    }
+
+    function saveGarageFromModal() {
+      const id = document.getElementById('garageEditId').value.trim();
+      const name = document.getElementById('garageNameInput').value.trim();
+      const phone = document.getElementById('garagePhoneInput').value.trim();
+      const info = document.getElementById('garageInfoInput').value.trim();
+      if (!name) return showToast('⚠️ សូមបញ្ចូលឈ្មោះទីតាំង / ការ៉ាស');
+
+      let targetId = id;
+      if (id) {
+        const g = getGarageById(id);
+        if (g) { g.name = name; g.phone = phone; g.info = info; g.lat = tempGarageCoords.lat; g.lng = tempGarageCoords.lng; }
+      } else {
+        targetId = 'g-' + Date.now();
+        state.garages.push({ id: targetId, name, phone, info, lat: tempGarageCoords.lat, lng: tempGarageCoords.lng });
+      }
+
+      const checkedIds = Array.from(document.querySelectorAll('.garage-truck-chk:checked')).map(el => el.value);
+      state.trucks.forEach((t, idx) => {
+        if (checkedIds.includes(t.id)) {
+          t.garageId = targetId;
+          if (state.dispatch.assignedTruckId !== t.id) {
+            const offset = (idx % 3) * 0.0022;
+            t.lat = Number((tempGarageCoords.lat + offset).toFixed(6));
+            t.lng = Number((tempGarageCoords.lng + offset).toFixed(6));
+          }
+        } else if (t.garageId === targetId) {
+          const fallback = state.garages.find(x => x.id !== targetId);
+          t.garageId = fallback ? fallback.id : '';
+        }
+      });
+
+      closeModal('garageModal');
+      saveAndBroadcast();
+      fitAllMarkers();
+      showToast(`✅ បានរក្សាទុកទីតាំង "${name}"`);
+    }
+
+    function deleteCurrentGarage() {
+      const id = document.getElementById('garageEditId').value.trim();
+      if (!id || state.garages.length <= 1) return;
+      state.garages = state.garages.filter(g => g.id !== id);
+      const fallbackId = state.garages[0].id;
+      state.trucks.forEach(t => { if (t.garageId === id) t.garageId = fallbackId; });
+      closeModal('garageModal');
+      saveAndBroadcast();
+      showToast('🗑️ បានលុបទីតាំង');
+    }
+
+    // =========================================================
+    // 11. SETTINGS & RESET
+    // =========================================================
+    function updateSettingsFromUI() {
+      state.settings.holidayAutoSelect = document.getElementById('chkHolidayAuto').checked;
+      state.settings.forceHolidayMode = document.getElementById('chkForceHoliday').checked;
+      state.settings.tgAutoForward = document.getElementById('chkTgAuto').checked;
+      state.settings.tgBotToken = document.getElementById('tgBotToken').value.trim();
+      state.settings.tgChatId = document.getElementById('tgChatId').value.trim();
+      state.settings.tgUsername = document.getElementById('tgUsername').value.trim() || 'ServiceCrewKH';
+      saveAndBroadcast();
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('custCarModel').value = state.customer.carModel || '';
+      document.getElementById('custPlate').value = state.customer.carPlate || '';
+      document.getElementById('custPhone').value = state.customer.phone || '';
+      document.getElementById('custNote').value = state.customer.note || '';
+      document.querySelectorAll('#issueChips .prob-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.issue === state.customer.problem);
+      });
+
+      document.getElementById('chkHolidayAuto').checked = Boolean(state.settings.holidayAutoSelect);
+      document.getElementById('chkForceHoliday').checked = Boolean(state.settings.forceHolidayMode);
+      document.getElementById('chkTgAuto').checked = Boolean(state.settings.tgAutoForward);
+      document.getElementById('tgBotToken').value = state.settings.tgBotToken || '';
+      document.getElementById('tgChatId').value = state.settings.tgChatId || '';
+      document.getElementById('tgUsername').value = state.settings.tgUsername || 'ServiceCrewKH';
+    }
+
+    function resetDemo() {
+      if (autoDispatchTimer) { clearTimeout(autoDispatchTimer); autoDispatchTimer = null; }
+      stopTruckSimulation();
+      stopRealDriverGPS();
+      const savedAuth = state.auth;
+      const savedSettings = state.settings;
+      const savedRoster = state.staffRoster;
+      state = createDefaultState();
+      state.auth = savedAuth;
+      state.settings = savedSettings;
+      if (Array.isArray(savedRoster) && savedRoster.length) state.staffRoster = savedRoster;
+      syncInputsFromState();
+      document.getElementById('waitEditBox').classList.add('hidden');
+      saveAndBroadcast();
+      fitAllMarkers();
+      showToast('↻ បានកំណត់ Demo ឡើងវិញ');
+    }
+
+    // =========================================================
+    // 12. RENDER UI
+    // =========================================================
+    function setBadge(id, count) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (count > 0) { el.textContent = count > 9 ? '9+' : count; el.classList.add('show'); }
+      else el.classList.remove('show');
+    }
+
+    function buildPhotoThumbsHtml(photos, allowDelete) {
+      return (photos || []).map((src, i) => `
+        <div class="photo-thumb" onclick="openRequestPhotoByIdx(${i})">
+          <img src="${src}" alt="photo ${i + 1}" />
+          ${allowDelete ? `<button class="photo-remove" type="button" onclick="removeRequestPhoto(${i}, event)">✕</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderUI() {
+      const assignedTruck = getTruckById(state.dispatch.assignedTruckId);
+      const assignedStaff = assignedTruck ? getAssignedStaff() : null;
+      const selectedTruck = getTruckById(state.dispatch.selectedTruckId) || state.trucks[0];
+      const selectedStaff = getSelectedStaff();
+      const photos = state.customer.photos || [];
+      const holInfo = getTodayHolidayInfo();
+      const holActive = isHolidayAutoActive();
+
+      // Header Account & Interface Split
+      const accBtn = document.getElementById('accountBtn');
+      if (state.auth && state.auth.loggedIn) {
+        const icon = state.auth.method === 'gmail' ? 'G' : (state.auth.method === 'phone' ? '📱' : '👤');
+        accBtn.textContent = `${icon} ${state.auth.name || state.auth.contact}`;
+      } else {
+        accBtn.textContent = '👤 ចូលគណនី';
+      }
+
+      const modeStrip = document.getElementById('modeStrip');
+      const modeBadge = document.getElementById('modeBadgeText');
+      const modeSwitchBtn = document.getElementById('modeSwitchBtn');
+      const custUnread = state.chat.unreadForCustomer || 0;
+      const drvUnread = state.chat.unreadForDriver || 0;
+      const pendingJobAlerts = (state.customer.active && (!assignedTruck || state.customer.pendingLocation)) ? 1 : 0;
+
+      if (currentRole === 'staff') {
+        modeStrip.classList.add('staff-mode');
+        const staffDisplayName = (state.auth.role === 'staff' && state.auth.name) ? ` (${state.auth.name})` : '';
+        modeBadge.textContent = `👷 ទម្រង់បុគ្គលិក${staffDisplayName}`;
+        modeSwitchBtn.innerHTML = `ទៅទម្រង់អតិថិជន <span id="otherModeBadge" class="pill-count">0</span>`;
+        document.getElementById('customerPanel').classList.add('hidden');
+        document.getElementById('driverPanel').classList.remove('hidden');
+        setBadge('otherModeBadge', custUnread);
+      } else {
+        modeStrip.classList.remove('staff-mode');
+        const custDisplayName = (state.auth.role === 'customer' && state.auth.name && state.auth.name !== 'អតិថិជន') ? ` (${state.auth.name})` : '';
+        modeBadge.textContent = `👤 ទម្រង់អតិថិជន${custDisplayName}`;
+        modeSwitchBtn.innerHTML = `ទម្រង់បុគ្គលិក <span id="otherModeBadge" class="pill-count">0</span>`;
+        document.getElementById('customerPanel').classList.remove('hidden');
+        document.getElementById('driverPanel').classList.add('hidden');
+        setBadge('otherModeBadge', drvUnread + pendingJobAlerts);
+      }
+
+      // Badges
+      const currentUnread = currentRole === 'customer' ? custUnread : drvUnread;
+      setBadge('chatFabBadge', currentUnread);
+      setBadge('waitChatBadge', custUnread);
+      setBadge('trackChatBadge', custUnread);
+      setBadge('drvIdleChatBadge', drvUnread);
+      setBadge('drvActiveChatBadge', drvUnread);
+      setBadge('sTabJobBadge', pendingJobAlerts);
+
+      // Holiday & Settings Indicators
+      document.getElementById('todayDateLabel').textContent = `ថ្ងៃនេះ: ${holInfo.label}${state.settings.forceHolidayMode ? ' (កំពុងសាកល្បងថ្ងៃបុណ្យ)' : ''}`;
+      document.getElementById('holidayQuickChip').classList.toggle('hidden', !holActive);
+      const hasBot = Boolean((state.settings.tgBotToken || '').trim() && (state.settings.tgChatId || '').trim());
+      document.getElementById('tgConfigPill').textContent = hasBot ? 'Bot Connected' : 'Setup Ready';
+
+      // Customer Form Basics
+      document.getElementById('custCoordsText').textContent = `${state.customer.lat.toFixed(5)}, ${state.customer.lng.toFixed(5)}`;
+      document.getElementById('srvTow').classList.toggle('selected', state.customer.service === 'tow');
+      document.getElementById('srvCrane').classList.toggle('selected', state.customer.service === 'crane');
+      document.getElementById('photoPillLabel').textContent = photos.length > 0 ? `រូបភាព (${photos.length}/${MAX_REQUEST_PHOTOS})` : 'ថតរូបស្ថានភាព';
+
+      const custStrip = document.getElementById('custPhotoPreviewStrip');
+      if (photos.length > 0) {
+        custStrip.classList.remove('hidden');
+        custStrip.innerHTML = buildPhotoThumbsHtml(photos, true);
+      } else {
+        custStrip.classList.add('hidden');
+        custStrip.innerHTML = '';
+      }
+
+      // Top Floating Banner
+      const floatBox = document.getElementById('floatingEta');
+      if (state.customer.active) {
+        floatBox.classList.remove('hidden');
+        if (!assignedTruck) {
+          document.getElementById('floatStatusIcon').textContent = holActive ? '🎉' : '⏳';
+          document.getElementById('floatText').innerHTML = holActive
+            ? `ថ្ងៃបុណ្យ • រើសឡានស្វ័យប្រវត្តិ...`
+            : `កំពុងរង់ចាំឡានទទួល <span class="sep">•</span> <span class="hi">${escapeHtml(state.customer.quickMode ? 'សំណើរហ័ស' : state.customer.problem)}</span>`;
+        } else {
+          const dist = calcDistanceKm(assignedTruck.lat, assignedTruck.lng, state.customer.lat, state.customer.lng);
+          const eta = Math.max(1, Math.round((dist / 35) * 60));
+          document.getElementById('floatStatusIcon').textContent = state.dispatch.status === 'arrived' ? '🎉' : assignedTruck.icon;
+          document.getElementById('floatText').innerHTML = `${escapeHtml(assignedStaff.name)} <span class="sep">•</span> ${escapeHtml(assignedTruck.plate)} <span class="sep">•</span> <span class="hi">${state.dispatch.status === 'arrived' ? 'មកដល់ហើយ' : eta + ' នាទី'}</span>`;
+        }
+      } else {
+        floatBox.classList.add('hidden');
+      }
+
+      // ---------- CUSTOMER STATES ----------
+      const custForm = document.getElementById('custFormSection');
+      const custWait = document.getElementById('custWaitingBox');
+      const custTrack = document.getElementById('custTrackingBox');
+
+      if (!state.customer.active) {
+        custForm.classList.remove('hidden');
+        custWait.classList.add('hidden');
+        custTrack.classList.add('hidden');
+      } else if (!assignedTruck) {
+        custForm.classList.add('hidden');
+        custWait.classList.remove('hidden');
+        custTrack.classList.add('hidden');
+
+        document.getElementById('holidayAutoBanner').classList.toggle('hidden', !holActive);
+        const plateVal = (state.customer.carPlate || '').trim();
+        const modelVal = (state.customer.carModel || '').trim();
+        const phoneVal = (state.customer.phone || '').trim();
+
+        document.getElementById('waitingSummary').innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span><strong>ស្ថានភាព:</strong> ${escapeHtml(state.customer.problem)}</span>
+            ${plateVal ? `<span class="plate-tag">${escapeHtml(plateVal)}</span>` : `<span style="font-size:11px; color:var(--ink-secondary);">📍 GPS តែប៉ុណ្ណោះ</span>`}
+          </div>
+          ${(modelVal || phoneVal) ? `<div style="display:flex; justify-content:space-between; color:var(--ink-secondary); font-size:11.5px;"><span>${escapeHtml(modelVal)}</span><span>${phoneVal ? '📞 ' + escapeHtml(phoneVal) : ''}</span></div>` : ''}
+          ${photos.length > 0 ? `<div class="photo-strip">${buildPhotoThumbsHtml(photos, true)}</div>` : ''}
+        `;
+      } else {
+        custForm.classList.add('hidden');
+        custWait.classList.add('hidden');
+        custTrack.classList.remove('hidden');
+
+        const dist = calcDistanceKm(assignedTruck.lat, assignedTruck.lng, state.customer.lat, state.customer.lng);
+        const eta = Math.max(1, Math.round((dist / 35) * 60));
+        const cleanDriverTel = (assignedStaff.phone || '').replace(/\s+/g, '');
+
+        document.getElementById('custDist').textContent = dist.toFixed(2) + ' km';
+        document.getElementById('custEta').textContent = state.dispatch.status === 'arrived' ? '0 min' : eta + ' min';
+        document.getElementById('custSpeed').textContent = assignedTruck.speedKmh + ' km/h';
+
+        document.getElementById('assignedTruckInfo').innerHTML = `
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="truck-avatar" style="background:var(--emerald-dark);">${assignedTruck.icon}</div>
+            <div style="min-width:0;">
+              <div style="margin-bottom:2px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="plate-tag">${escapeHtml(assignedTruck.plate)}</span>
+              </div>
+              <div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                👷 ${escapeHtml(assignedStaff.name)} • ${escapeHtml(assignedTruck.name)}
+              </div>
+              ${assignedStaff.phone ? `<div style="font-size:11px; color:var(--ink-secondary);">📞 ${escapeHtml(assignedStaff.phone)}</div>` : ''}
+            </div>
+          </div>
+          ${cleanDriverTel ? `<a href="tel:${cleanDriverTel}" class="chip-action" style="background:var(--emerald-dark); color:#fff; border:none;">📞 តេ</a>` : ''}
+        `;
+
+        const custLocBox = document.getElementById('custLocChangeStatus');
+        const askLocBtn = document.getElementById('btnAskLocChange');
+        if (state.customer.pendingLocation) {
+          custLocBox.classList.remove('hidden');
+          askLocBtn.classList.add('hidden');
+          document.getElementById('custLocChangeCoords').textContent = `GPS ថ្មី: ${state.customer.pendingLocation.lat.toFixed(5)}, ${state.customer.pendingLocation.lng.toFixed(5)}`;
+        } else {
+          custLocBox.classList.add('hidden');
+          askLocBtn.classList.remove('hidden');
+        }
+
+        const s1 = document.getElementById('step1');
+        const s2 = document.getElementById('step2');
+        const s3 = document.getElementById('step3');
+        s1.className = 'p-step done';
+        if (state.dispatch.status === 'arrived') {
+          s2.className = 'p-step done';
+          s3.className = 'p-step done';
+          document.getElementById('custStatusTitle').textContent = '🎉 ឡានសេវាបានមកដល់ទីតាំងអ្នកហើយ!';
+          document.getElementById('custStatusSub').textContent = `បុគ្គលិក ${assignedStaff.name} (${assignedTruck.plate}) បានមកដល់ហើយ`;
+        } else {
+          s2.className = 'p-step done';
+          s3.className = 'p-step now';
+          document.getElementById('custStatusTitle').textContent = `🚚 ${assignedStaff.name} កំពុងបើកឡានមកជួយអ្នក!`;
+          document.getElementById('custStatusSub').textContent = `ល្បឿន ${assignedTruck.speedKmh} km/h — តាមដានផ្ទាល់លើផែនទី`;
+        }
+      }
+
+      // ---------- STAFF DISPATCH VIEW ----------
+      const noJob = document.getElementById('noJobBox');
+      const activeJob = document.getElementById('activeJobBox');
+      const ownerMetrics = document.getElementById('ownerActiveMetrics');
+      const ownerPhotoGal = document.getElementById('ownerPhotoGallery');
+      const ownerPhotoStrip = document.getElementById('ownerPhotoStrip');
+      const staffLocAlert = document.getElementById('staffLocChangeAlert');
+      const staffPickerBox = document.getElementById('dispatchStaffPickerBox');
+      const pill = document.getElementById('driverStatusPill');
+      const btnDispatch = document.getElementById('btnDispatchTruck');
+      const callLink = document.getElementById('callCustLink');
+      const askChatBtn = document.getElementById('askCustChatBtn');
+
+      pill.textContent = state.dispatch.status.toUpperCase();
+
+      if (state.customer.active) {
+        noJob.classList.add('hidden');
+        activeJob.classList.remove('hidden');
+
+        const cName = (state.customer.customerName || '').trim();
+        const plateVal = (state.customer.carPlate || '').trim();
+        const modelVal = (state.customer.carModel || '').trim();
+        const phoneVal = (state.customer.phone || '').trim();
+        const noteVal = (state.customer.note || '').trim();
+
+        if (phoneVal) {
+          callLink.href = `tel:${phoneVal.replace(/\s+/g, '')}`;
+          callLink.classList.remove('hidden');
+          askChatBtn.classList.add('hidden');
+        } else {
+          callLink.classList.add('hidden');
+          askChatBtn.classList.remove('hidden');
+        }
+
+        document.getElementById('ownerJobHeader').textContent = assignedTruck
+          ? `✅ កំពុងជួយ • ${assignedTruck.plate}`
+          : '🚨 សំណើថ្មីកំពុងរង់ចាំ!';
+
+        document.getElementById('jobDetails').innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span class="issue-tag">${escapeHtml(state.customer.problem)}</span>
+            ${plateVal ? `<span class="plate-tag">${escapeHtml(plateVal)}</span>` : ''}
+          </div>
+          ${cName ? `<div><strong>👤 អតិថិជន:</strong> ${escapeHtml(cName)}</div>` : ''}
+          ${modelVal ? `<div><strong>🚗 រថយន្ត:</strong> ${escapeHtml(modelVal)}</div>` : ''}
+          ${noteVal ? `<div><strong>📝 ចំណាំ:</strong> ${escapeHtml(noteVal)}</div>` : ''}
+          <div style="font-size:11.5px; color:var(--ink-secondary);">📍 ${state.customer.lat.toFixed(5)}, ${state.customer.lng.toFixed(5)}</div>
+        `;
+
+        if (photos.length > 0) {
+          ownerPhotoGal.classList.remove('hidden');
+          ownerPhotoStrip.innerHTML = buildPhotoThumbsHtml(photos, false);
+        } else {
+          ownerPhotoGal.classList.add('hidden');
+          ownerPhotoStrip.innerHTML = '';
+        }
+
+        if (state.customer.pendingLocation) {
+          staffLocAlert.classList.remove('hidden');
+          document.getElementById('staffLocChangeDesc').textContent =
+            `ទីតាំងថ្មី: ${state.customer.pendingLocation.lat.toFixed(5)}, ${state.customer.pendingLocation.lng.toFixed(5)} (ម្ជុលពណ៌ស្វាយលើផែនទី)`;
+        } else {
+          staffLocAlert.classList.add('hidden');
+        }
+
+        if (assignedTruck) {
+          ownerMetrics.classList.remove('hidden');
+          staffPickerBox.classList.add('hidden');
+          btnDispatch.classList.add('hidden');
+
+          const dist = calcDistanceKm(assignedTruck.lat, assignedTruck.lng, state.customer.lat, state.customer.lng);
+          const eta = Math.max(1, Math.round((dist / 35) * 60));
+          document.getElementById('drvDist').textContent = dist.toFixed(2) + ' km';
+          document.getElementById('drvEta').textContent = state.dispatch.status === 'arrived' ? 'Arrived' : eta + ' min';
+          document.getElementById('drvSpeed').textContent = assignedTruck.speedKmh + ' km/h';
+
+          const cleanStTel = (assignedStaff.phone || '').replace(/\s+/g, '');
+          document.getElementById('ownerAssignedStaffCard').innerHTML = `
+            <div style="min-width:0;">
+              <div style="font-size:11px; color:var(--ink-secondary); font-weight:600;">បុគ្គលិកបើកឡាន &amp; ទាក់ទងអតិថិជន</div>
+              <div style="font-size:13px; font-weight:800; color:var(--ink); margin-top:1px;">👷 ${escapeHtml(assignedStaff.name)}</div>
+              <div style="font-size:11px; color:var(--ink-secondary);">${escapeHtml(assignedTruck.plate)} • ${escapeHtml(assignedStaff.phone || '-')}</div>
+            </div>
+            ${cleanStTel ? `<a href="tel:${cleanStTel}" class="chip-action">📞 តេបុគ្គលិក</a>` : ''}
+          `;
+        } else {
+          ownerMetrics.classList.add('hidden');
+          staffPickerBox.classList.remove('hidden');
+          btnDispatch.classList.remove('hidden');
+
+          // Render Staff Picker Chips
+          document.getElementById('dispatchStaffChips').innerHTML = (state.staffRoster || []).map(s => `
+            <button type="button" class="staff-chip ${s.id === selectedStaff.id ? 'selected' : ''}" onclick="selectStaffForDispatch('${s.id}')">
+              <span>👷 ${escapeHtml(s.name)}</span>
+              ${s.phone ? `<small>${escapeHtml(s.phone)}</small>` : ''}
+            </button>
+          `).join('');
+
+          btnDispatch.textContent = `✅ បញ្ជូន ${selectedTruck.plate} • ឱ្យ ${selectedStaff.name} ទៅជួយ`;
+        }
+      } else {
+        noJob.classList.remove('hidden');
+        activeJob.classList.add('hidden');
+        ownerPhotoGal.classList.add('hidden');
+        staffLocAlert.classList.add('hidden');
+        ownerMetrics.classList.add('hidden');
+        staffPickerBox.classList.add('hidden');
+        btnDispatch.classList.add('hidden');
+      }
+
+      // Render Fleet List
+      const fleetBox = document.getElementById('fleetList');
+      const sortedTrucks = [...state.trucks].map(t => {
+        const d = calcDistanceKm(t.lat, t.lng, state.customer.lat, state.customer.lng);
+        const isMatch = state.customer.active && !state.customer.quickMode && t.status !== 'broken' && t.handles.includes(state.customer.problem);
+        return { ...t, dist: d, isMatch };
+      }).sort((a, b) => {
+        if (state.customer.active) {
+          if (a.id === state.dispatch.assignedTruckId) return -1;
+          if (b.id === state.dispatch.assignedTruckId) return 1;
+          if ((a.status === 'broken') !== (b.status === 'broken')) return a.status === 'broken' ? 1 : -1;
+          if (a.isMatch !== b.isMatch) return a.isMatch ? -1 : 1;
+          return a.dist - b.dist;
+        }
+        return 0;
+      });
+
+      fleetBox.innerHTML = sortedTrucks.map(t => {
+        const isAssigned = t.id === state.dispatch.assignedTruckId;
+        const isSelected = t.id === state.dispatch.selectedTruckId;
+        const isBroken = t.status === 'broken';
+        const g = getGarageById(t.garageId);
+        const drvObj = isAssigned ? assignedStaff : getStaffById(t.defaultStaffId);
+        const cardClass = isBroken ? 'broken' : (isAssigned ? 'assigned' : (isSelected ? 'selected' : ''));
+
+        return `
+          <div class="truck-row-card ${cardClass}" onclick="selectTruckForDispatch('${t.id}')">
+            <div class="truck-left">
+              <div class="truck-avatar">${t.icon}</div>
+              <div style="min-width:0;">
+                <div class="truck-title">${escapeHtml(t.name)}</div>
+                <div class="truck-sub">🏢 ${g ? escapeHtml(g.name) : 'មិនទាន់ដាក់ការ៉ាស'}${drvObj ? ' • ' + escapeHtml(drvObj.name) : ''}</div>
+              </div>
+            </div>
+            <div class="truck-right">
+              <span class="plate-tag">${escapeHtml(t.plate)}</span>
+              <div style="display:flex; align-items:center; gap:5px; font-size:11px;">
+                ${isBroken ? '<span class="fit-pill warn">⚠️ ខូច</span>' : ''}
+                ${isAssigned ? '<span class="fit-pill" style="background:var(--emerald-dark); color:#fff;">កំពុងជួយ</span>' : ''}
+                ${!isAssigned && !isBroken && t.isMatch ? '<span class="fit-pill">សមស្រប</span>' : ''}
+                ${state.customer.active && !isBroken ? `<strong style="font-family:Inter,sans-serif;">${t.dist.toFixed(1)} km</strong>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // ---------- STAFF GARAGES LIST ----------
+      const garageBox = document.getElementById('garageList');
+      garageBox.innerHTML = state.garages.map(g => {
+        const stationed = state.trucks.filter(t => t.garageId === g.id);
+        return `
+          <div class="garage-card">
+            <div class="garage-top">
+              <div style="min-width:0;">
+                <div style="font-size:13.5px; font-weight:700;">🏢 ${escapeHtml(g.name)}</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">${escapeHtml(g.info || 'គ្មានព័ត៌មានបន្ថែម')}</div>
+                ${g.phone ? `<div style="font-size:11px; color:var(--cobalt); font-weight:700; margin-top:2px;">📞 ${escapeHtml(g.phone)}</div>` : ''}
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button class="chip-action" type="button" onclick="focusMapOnPoint(${g.lat}, ${g.lng})">📍</button>
+                <button class="chip-action" type="button" onclick="openGarageEditor('${g.id}')">✏️ កែ</button>
+              </div>
+            </div>
+            <div class="garage-trucks">
+              ${stationed.length
+                ? stationed.map(t => `<span class="plate-tag">${t.icon} ${escapeHtml(t.plate)}</span>`).join('')
+                : '<span style="font-size:11px; color:var(--ink-muted);">មិនទាន់មានឡានដាក់នៅទីតាំងនេះ</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // ---------- SETTINGS STAFF ROSTER LIST ----------
+      document.getElementById('staffCountTag').textContent = `${(state.staffRoster || []).length} នាក់`;
+      document.getElementById('settingsStaffList').innerHTML = (state.staffRoster || []).map(s => `
+        <div class="pin-strip" style="background:#fff; padding:8px 10px;">
+          <div class="pin-meta">
+            <strong style="font-family:inherit; font-size:12.5px;">👷 ${escapeHtml(s.name)}</strong>
+            <small>📞 ${escapeHtml(s.phone || 'គ្មានលេខទូរស័ព្ទ')}</small>
+          </div>
+          <button class="chip-action" style="color:var(--sos-dark); padding:5px 9px;" type="button" onclick="removeStaffMember('${s.id}')">លុប</button>
+        </div>
+      `).join('');
+    }
+
+    // Listeners & Boot
+    window.addEventListener('resize', () => {
+      if (usingOfflineCanvas) { resizeOfflineCanvas(); drawOfflineMap(); }
+      else if (osmMap) osmMap.invalidateSize();
+    });
+    window.addEventListener('offline', () => enableOfflineMap('📴 បើក Offline Map'));
+    window.addEventListener('online', () => { if (usingOfflineCanvas && osmMap) applyTileProvider(0, true); });
+
+    loadRememberedProfiles();
+    loadSavedState();
+    syncInputsFromState();
+    initMap();
+    renderUI();
+
+    if (!state.auth || !state.auth.loggedIn) {
+      openLoginModal(false);
+    }
+  </script>
+</body>
+</html>
